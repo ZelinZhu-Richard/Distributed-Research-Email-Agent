@@ -1,0 +1,25 @@
+{
+  "name": "outreach-desk-promo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The Outreach desk promo video (Remotion). See DESIGN.md.",
+  "scripts": {
+    "dev": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts OutreachPromo out/promo.mp4",
+    "render:nobgm": "remotion render src/index.ts OutreachPromo out/promo-nobgm.mp4 --props=props-nobgm.json",
+    "still": "remotion still src/index.ts OutreachPromo",
+    "capture": "node scripts/capture/capture.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.484",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "remotion": "4.0.484"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.17",
+    "puppeteer": "^26.0.0",
+    "typescript": "6.0.3"
+  }
+}

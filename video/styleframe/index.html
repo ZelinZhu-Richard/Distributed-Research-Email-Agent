@@ -1,0 +1,71 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  :root {
+    --ink: #1a2147; --soft: #535b7c; --rule: #cbd2df; --marker: #ffec8c; --lit: #ffdb4d;
+    --pencil: #b4232a; --stamp: #1d6a50;
+    --serif: Charter, "Iowan Old Style", Georgia, serif;
+    --sans: "Avenir Next", Avenir, "Helvetica Neue", sans-serif;
+  }
+  body { margin: 0; background: #888; }
+  .frame { position: relative; width: 1920px; height: 1080px; overflow: hidden; margin-bottom: 20px; }
+  .linen { background: #e9edf3 url(../public/textures/linen.jpg) 0 0 / 1920px 1080px; }
+  .paper { background: #fff url(../public/textures/paper.jpg) 0 0 / 1920px 1080px; }
+  .title-text { position: absolute; left: 220px; top: 380px; width: 1480px; font-family: var(--serif);
+    font-size: 112px; line-height: 1.08; letter-spacing: -0.02em; color: var(--ink); font-weight: 700; }
+  .title-text em { font-weight: 400; }
+  .brandline { position: absolute; left: 220px; bottom: 120px; display: flex; align-items: center; gap: 18px;
+    font-family: var(--serif); font-size: 40px; font-weight: 700; color: var(--ink); }
+  .brandline svg { width: 52px; height: 52px; }
+  .shot { position: absolute; inset: 0; background: url(dashboard-2x.png) no-repeat;
+    background-size: 3456px 1944px; background-position: -870px -840px; }
+  .caption { position: absolute; left: 96px; bottom: 84px; padding: 22px 36px 24px; border-radius: 16px;
+    background: rgba(255,255,255,0.94); box-shadow: 0 18px 40px -20px rgba(26,33,71,.5);
+    font-family: var(--sans); font-weight: 600; font-size: 58px; color: var(--ink); letter-spacing: -0.01em; }
+  .outro .mark { position: absolute; left: 50%; top: 330px; transform: translateX(-50%); display: flex;
+    align-items: center; gap: 34px; font-family: var(--serif); font-weight: 700; font-size: 150px;
+    color: var(--ink); letter-spacing: -0.02em; white-space: nowrap; }
+  .outro .mark svg { width: 170px; height: 170px; }
+  .outro .tag { position: absolute; left: 0; right: 0; top: 590px; text-align: center; font-family: var(--serif);
+    font-size: 56px; color: var(--ink); }
+  .outro .repo { position: absolute; left: 0; right: 0; top: 700px; text-align: center; font-family: var(--sans);
+    font-size: 40px; color: var(--soft); }
+  .chip { position: absolute; background: #fff; border-radius: 12px; box-shadow: 0 22px 50px -26px rgba(26,33,71,.55);
+    padding: 18px 24px; font-family: var(--sans); font-size: 30px; color: var(--ink); }
+  .chip .hl { background: var(--marker); padding: 0 4px; border-radius: 4px; font-family: var(--serif); }
+  .chip.bad { border: 3px solid var(--pencil); color: var(--pencil); font-weight: 600; }
+  .chip.sent { color: var(--stamp); font-weight: 700; border: 3px solid var(--stamp); border-radius: 50%;
+    width: 150px; height: 150px; display: grid; place-items: center; padding: 0; transform: rotate(-9deg); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <symbol id="logo" viewBox="0 0 32 32">
+    <path d="M2.5 21.2 L28.6 18.4 L29.5 26.2 L3.4 29 Z" fill="#ffdb4d"/>
+    <rect x="4.5" y="6.5" width="23" height="17" rx="2.5" fill="none" stroke="#1a2147" stroke-width="2.4"/>
+    <path d="M5.8 8.2 L16 16 L26.2 8.2" fill="none" stroke="#1a2147" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol></defs></svg>
+
+<section class="frame paper" id="title">
+  <div class="title-text">It reads their <em>work</em><br>before it writes.</div>
+  <div class="brandline"><svg><use href="#logo"/></svg>Outreach desk</div>
+</section>
+
+<section class="frame linen" id="letter">
+  <div class="shot"></div>
+  <div class="caption">Every claim quotes its source.</div>
+</section>
+
+<section class="frame linen outro" id="outro">
+  <div class="chip" style="left:150px;top:150px">Found 9 · Researched · Good fit</div>
+  <div class="chip" style="left:1250px;top:120px"><span class="hl">conformal prediction methods</span>²</div>
+  <div class="chip bad" style="left:180px;top:820px">Held back: it failed a check</div>
+  <div class="chip sent" style="left:1560px;top:780px">SENT<br>DEC 8</div>
+  <div class="mark"><svg><use href="#logo"/></svg>Outreach desk</div>
+  <div class="tag">Write to the right people. Humbly, with a source for every claim.</div>
+  <div class="repo">github.com/ZelinZhu-Richard/Distributed-Research-Email-Agent</div>
+</section>
+</body>
+</html>

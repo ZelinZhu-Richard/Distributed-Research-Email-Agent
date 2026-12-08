@@ -1,0 +1,34 @@
+{
+ "tolerance_ms": 50.0,
+ "candidates": {
+  "0.5x": {
+   "bpm": 61.00096932863992,
+   "T": 0.9835909274941642,
+   "kick_coverage": 0.15306122448979592,
+   "match": 0.9809523809523809,
+   "mean_abs_ms": 5.750024299662019,
+   "drift_ms_total": 4.225662841796344,
+   "first_beat_ok": true
+  },
+  "1.0x": {
+   "bpm": 122.00193865727984,
+   "T": 0.4917954637470821,
+   "kick_coverage": 0.3231292517006803,
+   "match": 0.9809523809523809,
+   "mean_abs_ms": 6.783889787996307,
+   "drift_ms_total": 1.3857607502167448,
+   "first_beat_ok": true
+  },
+  "2.0x": {
+   "bpm": 244.00387731455967,
+   "T": 0.24589773187354105,
+   "kick_coverage": 0.6156462585034014,
+   "match": 0.9572446555819477,
+   "mean_abs_ms": 5.85132980407375,
+   "drift_ms_total": 5.018411183756813,
+   "first_beat_ok": true
+  }
+ },
+ "winner": "1.0x",
+ "reason": "passes match >= 98%, then best kick coverage, then lowest mean_abs_ms (music-beat-sync \u00a71, \u00a73)"
+}
