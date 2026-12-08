@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Outreach desk</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/app.css">
+  <script type="module" src="/static/app.js"></script>
+</head>
+<body>
+  <header class="bar">
+    <div class="brand">
+      <h1>Outreach desk</h1>
+      <p class="whose" id="whose"></p>
+      <span class="sample" id="sample" hidden>Sample data</span>
+    </div>
+    <div class="controls">
+      <button type="button" class="quiet" id="open-add">Add a person</button>
+      <button type="button" class="quiet" id="open-scan">Scan a page</button>
+      <div class="run" id="run"></div>
+    </div>
+  </header>
+
+  <nav class="route" id="route" aria-label="Where everyone stands"></nav>
+
+  <div class="notice" id="notice" role="status" hidden></div>
+
+  <main class="desk">
+    <section class="people" aria-label="People">
+      <div class="find">
+        <label class="visually-hidden" for="search">Find someone</label>
+        <input id="search" type="search" placeholder="Find someone" autocomplete="off">
+        <button type="button" class="filter" id="filter" hidden></button>
+      </div>
+      <ul class="list" id="list"></ul>
+    </section>
+    <section class="detail" id="detail" aria-live="polite"></section>
+  </main>
+
+  <dialog id="add-dialog" aria-labelledby="add-title">
+    <form method="dialog" id="add-form">
+      <h2 id="add-title">Add a person</h2>
+      <p class="hint">The next run reads their page, judges the fit and writes to them.</p>
+      <div class="fields">
+        <label>Name<input name="name" required autocomplete="off"></label>
+        <label>Kind<select name="kind" required></select></label>
+        <label class="wide">Their page<input name="url" type="url" placeholder="https://"></label>
+        <label>Organization<input name="org" autocomplete="off"></label>
+        <label>Email<input name="email" type="email" autocomplete="off"></label>
+        <label>Title<input name="title" autocomplete="off"></label>
+        <label>Goal<select name="goal"></select></label>
+        <label class="wide">What you know about them
+          <textarea name="notes" rows="3" placeholder="Where you met, what they asked you, a talk you saw"></textarea>
+        </label>
+      </div>
+      <p class="form-error" role="alert"></p>
+      <div class="buttons">
+        <button type="button" class="quiet" value="cancel" data-close>Cancel</button>
+        <button type="submit" class="primary">Add person</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="scan-dialog" aria-labelledby="scan-title">
+    <form method="dialog" id="scan-form">
+      <h2 id="scan-title">Scan a page</h2>
+      <p class="hint">A faculty list or a team page. The next run finds the people on it.</p>
+      <div class="fields">
+        <label class="wide">Page address<input name="url" type="url" required placeholder="https://"></label>
+        <label>Kind<select name="kind" required></select></label>
+        <label>Organization<input name="org" autocomplete="off"></label>
+      </div>
+      <p class="form-error" role="alert"></p>
+      <div class="buttons">
+        <button type="button" class="quiet" data-close>Cancel</button>
+        <button type="submit" class="primary">Scan page</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

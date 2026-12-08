@@ -10,13 +10,21 @@ import sys
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Any
 
 import asyncpg
 
+from src.actions import (
+    STATUS_LABELS,
+    MaybeAlreadySentError,
+    add_person,
+    draft_anyway,
+    drop_person,
+    find_person,
+    queue_scan,
+    retry_person,
+)
 from src.app import App
 from src.config import Mode, Settings
-from src.contacts import save_contact, save_org
 from src.db.pool import Database
 from src.errors import FatalError, RetryableError
 from src.llm import Claude
@@ -26,20 +34,6 @@ from src.profile import load_playbooks, load_profile
 from src.queue import JobQueue
 from src.scraper.client import WebClient
 from src.worker import Worker
-
-_STATUS_LABELS = {
-    "sent": "Sent",
-    "in_drafts": "In Gmail drafts",
-    "ready": "Written, waiting to deliver",
-    "selected": "Being written",
-    "assessed": "Good fit, waiting for a slot",
-    "researched": "Researched",
-    "found": "Found",
-    "needs_attention": "Needs your attention",
-    "bounced": "Bounced",
-    "not_a_fit": "Not a fit",
-    "dropped": "Dropped",
-}
 
 
 @asynccontextmanager
@@ -68,29 +62,6 @@ async def open_app(settings: Settings, db: Database) -> AsyncIterator[App]:
         await llm.close()
 
 
-def _check_kind(settings: Settings, kind: str) -> None:
-    kinds = load_playbooks(settings.playbook_dir)
-    if kind not in kinds:
-        raise FatalError(f"Unknown kind {kind!r}. Choose from: {', '.join(kinds)}")
-
-
-async def _find(db: Database, name: str) -> Any:
-    rows = await db.fetch(
-        """
-        SELECT c.*, o.name AS org_name FROM contacts c
-        JOIN organizations o ON o.id = c.organization_id
-        WHERE position(lower($1) IN lower(c.full_name)) > 0 OR lower(c.email) = lower($1)
-        """,
-        name,
-    )
-    if not rows:
-        raise FatalError(f"Nobody matches {name!r}")
-    if len(rows) > 1:
-        options = ", ".join(f"{r['full_name']} ({r['org_name']})" for r in rows[:8])
-        raise FatalError(f"{name!r} matches several people: {options}")
-    return rows[0]
-
-
 async def cmd_check(settings: Settings, db: Database, args: argparse.Namespace) -> None:
     print("ok  Postgres")
     profile = load_profile(settings.profile_path)
@@ -110,45 +81,12 @@ async def cmd_check(settings: Settings, db: Database, args: argparse.Namespace) 
 
 
 async def cmd_scan(settings: Settings, db: Database, args: argparse.Namespace) -> None:
-    _check_kind(settings, args.kind)
-    org_id = await save_org(db, name=args.org, url=args.url)
-    source_id = await db.fetchval(
-        """
-        INSERT INTO sources (organization_id, url, kind) VALUES ($1, $2, $3)
-        ON CONFLICT (url) DO UPDATE SET kind = $3, error = NULL RETURNING id
-        """,
-        org_id, args.url, args.kind,
-    )  # fmt: skip
-    await JobQueue(db, settings.lease_s).enqueue("scan", source_id, again=True)
+    await queue_scan(settings, db, args.url, args.kind, args.org)
     print("Queued. Start it with: python -m src.main run")
 
 
-async def _add(settings: Settings, db: Database, row: dict[str, str | None]) -> bool:
-    kind, name = row.get("kind") or "", " ".join((row.get("name") or "").split())
-    _check_kind(settings, kind)
-    if not name:
-        raise FatalError("Every person needs a name")
-    url, org, email = row.get("url"), row.get("org"), row.get("email")
-    goal = row.get("goal")
-    if goal and not load_profile(settings.profile_path).goals_for(kind, goal):
-        raise FatalError(f"profile.yaml has no goal called {goal!r}")
-    if not (url or org):
-        raise FatalError(f"{name}: give a URL or an organization")
-    if email and email.count("@") != 1:
-        raise FatalError(f"{name}: {email!r} isn't an email address")
-    org_id = await save_org(db, name=org, url=url)
-    contact_id = await save_contact(
-        db, org_id=org_id, kind=kind, name=name, added_by_hand=True,
-        title=row.get("title"), email=email, email_trust="by_hand" if email else None,
-        profile_url=url, notes=row.get("notes"), goal_id=goal,
-    )  # fmt: skip
-    if contact_id:
-        await JobQueue(db, settings.lease_s).enqueue("research", contact_id)
-    return contact_id is not None
-
-
 async def cmd_add(settings: Settings, db: Database, args: argparse.Namespace) -> None:
-    added = await _add(settings, db, vars(args))
+    added = await add_person(settings, db, vars(args))
     print(f"Added {args.name}." if added else f"{args.name} is already in your list.")
 
 
@@ -161,7 +99,7 @@ async def cmd_import(settings: Settings, db: Database, args: argparse.Namespace)
     added = 0
     for number, row in enumerate(rows, 2):
         try:
-            added += await _add(settings, db, row)
+            added += await add_person(settings, db, row)
         except FatalError as exc:
             raise FatalError(f"{args.file} line {number}: {exc}") from exc
     print(f"Added {added} of {len(rows)} (the rest were already in your list).")
@@ -196,7 +134,7 @@ async def cmd_status(settings: Settings, db: Database, args: argparse.Namespace)
     }
     if not counts:
         print("Nobody here yet. Use 'scan' or 'add'.")
-    for status, label in _STATUS_LABELS.items():
+    for status, label in STATUS_LABELS.items():
         if status in counts:
             print(f"{counts[status]:5}  {label}")
     for r in await db.fetch(
@@ -211,10 +149,10 @@ async def cmd_status(settings: Settings, db: Database, args: argparse.Namespace)
 
 
 async def cmd_show(settings: Settings, db: Database, args: argparse.Namespace) -> None:
-    c = await _find(db, args.name)
+    c = await find_person(db, args.name)
     print(f"{c['full_name']}, {c['title'] or c['kind']}, {c['org_name']}")
     print(f"Email:  {c['email'] or 'not found'}")
-    print(f"Status: {_STATUS_LABELS[c['status']]}")
+    print(f"Status: {STATUS_LABELS[c['status']]}")
     if c["fit_score"]:
         print(f"Fit:    {c['fit_score']}/10. {c['fit_reason']}")
     if c["status_reason"] and c["status_reason"] != c["fit_reason"]:
@@ -226,49 +164,24 @@ async def cmd_show(settings: Settings, db: Database, args: argparse.Namespace) -
 
 
 async def cmd_retry(settings: Settings, db: Database, args: argparse.Namespace) -> None:
-    c = await _find(db, args.name)
-    if c["status"] not in ("needs_attention", "not_a_fit"):
-        raise FatalError(f"{c['full_name']} is '{_STATUS_LABELS[c['status']]}'; nothing to retry")
-    delivery = await db.fetchval("SELECT status FROM deliveries WHERE contact_id = $1", c["id"])
-    if delivery == "unknown" and not args.not_sent:
+    c = await find_person(db, args.name)
+    try:
+        await retry_person(settings, db, c, not_sent=args.not_sent)
+    except MaybeAlreadySentError as exc:
         raise FatalError(
-            f"{c['full_name']} may already have your email. If it isn't in your Sent folder, "
-            "run this again with --not-sent."
-        )
-    await db.execute("DELETE FROM deliveries WHERE contact_id = $1", c["id"])
-    await db.execute(
-        """
-        UPDATE contacts SET status = 'found', status_reason = NULL, added_by_hand = TRUE
-        WHERE id = $1
-        """,
-        c["id"],
-    )
-    await JobQueue(db, settings.lease_s).enqueue("research", c["id"], again=True)
+            f"{exc} If it isn't in your Sent folder, run this again with --not-sent."
+        ) from None
     print(f"{c['full_name']} will be retried on the next run.")
 
 
 async def cmd_draft_anyway(settings: Settings, db: Database, args: argparse.Namespace) -> None:
-    c = await _find(db, args.name)
-    failed = await db.fetchval(
-        "SELECT jsonb_array_length(problems) FROM messages WHERE contact_id = $1", c["id"]
-    )
-    if c["status"] != "needs_attention" or not failed:
-        raise FatalError(f"{c['full_name']} doesn't have a draft that failed its checks")
-    await db.execute("UPDATE contacts SET status = 'ready' WHERE id = $1", c["id"])
-    await JobQueue(db, settings.lease_s).enqueue("deliver", c["id"], again=True)
+    await draft_anyway(settings, db, await find_person(db, args.name))
     print("It will go to your Gmail drafts on the next run. Fix it there before sending.")
 
 
 async def cmd_drop(settings: Settings, db: Database, args: argparse.Namespace) -> None:
-    c = await _find(db, args.name)
-    if c["email"]:
-        await db.execute(
-            "INSERT INTO suppressions (email) VALUES (lower($1)) ON CONFLICT DO NOTHING", c["email"]
-        )
-    await db.execute(
-        "UPDATE contacts SET status = 'dropped', status_reason = 'You dropped them' WHERE id = $1",
-        c["id"],
-    )
+    c = await find_person(db, args.name)
+    await drop_person(db, c)
     print(f"{c['full_name']} won't be contacted.")
 
 
@@ -277,6 +190,16 @@ async def cmd_eval(settings: Settings, db: Database, args: argparse.Namespace) -
 
     async with open_app(settings, db) as app:
         await evaluate(app, Path(args.file))
+
+
+async def cmd_ui(settings: Settings, db: Database, args: argparse.Namespace) -> None:
+    from src.web.server import serve
+
+    if args.demo:
+        from src.web.demo import fill
+
+        await fill(db)
+    await serve(settings, db, open_app, port=args.port, browser=not args.no_browser, demo=args.demo)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -323,6 +246,12 @@ def build_parser() -> argparse.ArgumentParser:
             p.add_argument("--not-sent", action="store_true")
         p.set_defaults(func=func)
 
+    p = sub.add_parser("ui", help="open the dashboard in your browser")
+    p.add_argument("--port", type=int, default=8765)
+    p.add_argument("--no-browser", action="store_true", help="don't open a browser tab")
+    p.add_argument("--demo", action="store_true", help="show sample people in a separate database")
+    p.set_defaults(func=cmd_ui)
+
     p = sub.add_parser("eval", help="measure the fit scorer against your own labels")
     p.add_argument("file")
     p.set_defaults(func=cmd_eval)
@@ -332,6 +261,10 @@ def build_parser() -> argparse.ArgumentParser:
 async def _main(args: argparse.Namespace) -> None:
     settings = Settings()
     setup_logging(settings.log_level)
+    if getattr(args, "demo", False):
+        from src.web.demo import use_demo_database
+
+        await use_demo_database(settings)
     async with open_db(settings) as db:
         await args.func(settings, db, args)
 
