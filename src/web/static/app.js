@@ -205,7 +205,8 @@ function renderRun() {
   view.runKey = key;
 
   if (view.wasRunning && !run.running) {
-    toast(run.error ? "The run stopped. See the note above." : "Run finished");
+    const name = run.sample ? "Sample run" : "Run";
+    toast(run.error ? `The ${name.toLowerCase()} stopped. See the note above.` : `${name} finished`);
   }
   view.wasRunning = run.running;
 
@@ -217,7 +218,7 @@ function renderRun() {
         "div",
         { class: "running", role: "status" },
         h("span", { class: "pulse", "aria-hidden": "true" }),
-        h("span", { class: "what" }, `${run.mode === "preview" ? "Preview" : "Run"}: ${activity(s)}`),
+        h("span", { class: "what" }, `${runName(run)}: ${activity(s)}`),
         h("span", { class: "calls" }, plural(run.claude_calls, "Claude call")),
         h(
           "button",
@@ -231,6 +232,22 @@ function renderRun() {
           },
           run.stopping ? "Stopping" : "Stop",
         ),
+      ),
+    );
+    return;
+  }
+
+  if (s.demo) {
+    box.append(
+      h(
+        "button",
+        {
+          type: "button",
+          class: "primary",
+          title: "Plays a scripted run on the sample people. Nothing is fetched or sent.",
+          onclick: () => startRun("draft"),
+        },
+        "Sample run",
       ),
     );
     return;
@@ -260,8 +277,6 @@ function renderRun() {
       "aria-haspopup": "true",
       "aria-expanded": "false",
       "aria-controls": "run-menu",
-      disabled: s.demo,
-      title: s.demo ? "Runs are off for sample data" : null,
       onclick: () => {
         const open = menu.hidden;
         menu.hidden = !open;
@@ -287,12 +302,18 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
+function runName(run) {
+  if (run.sample) return "Sample run";
+  return run.mode === "preview" ? "Preview" : "Run";
+}
+
 async function startRun(mode) {
-  $("run-menu").hidden = true;
+  const menu = $("run-menu");
+  if (menu) menu.hidden = true;
   try {
-    await api("/api/run", { mode });
+    const run = await api("/api/run", { mode });
     view.dismissed = null;
-    toast(mode === "preview" ? "Preview started" : "Run started");
+    toast(`${runName(run)} started`);
   } catch (error) {
     toast(error.message, true);
   }
@@ -445,6 +466,7 @@ $("filter").addEventListener("click", () => {
 // One person
 
 function select(id, push = true) {
+  closeSource();
   view.selected = id;
   view.detailKey = null;
   if (push) history.replaceState(null, "", id ? `#${id}` : location.pathname);
@@ -634,13 +656,10 @@ function withFlags(text, flags) {
 }
 
 function sourceOf(claim, p) {
-  if (claim.source_id.startsWith("THEM")) {
-    const href = safeHref(p.pages[claim.source_id]);
-    return href
-      ? h("a", { href, target: "_blank", rel: "noopener noreferrer" }, `Their page, ${host(href)}`)
-      : "Their page";
-  }
-  return claim.source_id === "NOTES" ? "Your notes" : "Your profile";
+  const source = p.sources[claim.source_id];
+  if (!source) return "Source";
+  const href = safeHref(source.url);
+  return href ? `${source.label}, ${host(href)}` : source.label;
 }
 
 function renderLetter(p) {
@@ -675,6 +694,9 @@ function renderLetter(p) {
           dataset: { n },
           "aria-describedby": `note-${n}`,
           style: { "--i": String(i) },
+          onkeydown: (event) => {
+            if (event.key === "Enter") openSource(r.claim.source_id, n);
+          },
         },
         body.slice(r.start, r.end),
       ),
@@ -684,13 +706,29 @@ function renderLetter(p) {
   });
   text.push(...withFlags(body.slice(pos), flags));
 
-  const notes = [...ranges.map((r) => r.claim), ...loose].map((claim, i) =>
+  const ordered = [...ranges.map((r) => r.claim), ...loose];
+  view.letter = { person: p, ordered };
+  const notes = ordered.map((claim, i) =>
     h(
       "li",
-      { class: "note", id: `note-${i + 1}`, dataset: { n: i + 1 } },
+      {
+        class: "note",
+        id: `note-${i + 1}`,
+        dataset: { n: i + 1 },
+        tabindex: "0",
+        role: "button",
+        "aria-label": `Show quote ${i + 1} in ${sourceOf(claim, p)}`,
+        onclick: () => openSource(claim.source_id, i + 1),
+        onkeydown: (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            openSource(claim.source_id, i + 1);
+          }
+        },
+      },
       h("span", { class: "num" }, i + 1),
       h("span", { class: "from" }, sourceOf(claim, p)),
-      h("blockquote", {}, `“${claim.quote}”`),
+      h("blockquote", {}, `\u201c${claim.quote}\u201d`),
     ),
   );
 
@@ -698,33 +736,43 @@ function renderLetter(p) {
   const draw = !view.drawn.has(drawKey);
   view.drawn.add(drawKey);
 
+  const stamp = postmark(p.delivery);
   return h(
     "div",
     { class: "letter" },
     h(
-      "article",
-      { class: `sheet${draw ? " drawing" : ""}`, "aria-label": `Email to ${p.name}` },
-      m.problems.length
-        ? h(
-            "div",
-            { class: "held" },
-            h("strong", {}, "Held back: it failed a check"),
-            h("ul", {}, m.problems.map((x) => h("li", {}, x))),
-          )
-        : null,
+      "div",
+      { class: "page" },
       h(
-        "dl",
-        { class: "envelope" },
-        h("dt", {}, "To"),
-        h("dd", {}, p.email ? `${p.name} <${p.email}>` : `${p.name}, no address yet`),
-        h("dt", {}, "Subject"),
-        h("dd", { class: "subject" }, m.subject),
+        "article",
+        {
+          class: ["sheet", draw ? "drawing" : "", stamp ? "stamped" : ""].join(" ").trim(),
+          "aria-label": `Email to ${p.name}`,
+        },
+        stamp,
+        m.problems.length
+          ? h(
+              "div",
+              { class: "held" },
+              h("strong", {}, "Held back: it failed a check"),
+              h("ul", {}, m.problems.map((x) => h("li", {}, x))),
+            )
+          : null,
+        h(
+          "dl",
+          { class: "envelope" },
+          h("dt", {}, "To"),
+          h("dd", {}, p.email ? `${p.name} <${p.email}>` : `${p.name}, no address yet`),
+          h("dt", {}, "Subject"),
+          h("dd", { class: "subject" }, m.subject),
+        ),
+        h("p", { class: "body" }, text),
+        view.state.setup.sign_off
+          ? h("p", { class: "body signoff", title: "Added when it's sent" }, view.state.setup.sign_off)
+          : null,
+        h("p", { class: stamp ? "sent-note visually-hidden" : "sent-note" }, deliveryNote(p)),
       ),
-      h("p", { class: "body" }, text),
-      view.state.setup.sign_off
-        ? h("p", { class: "body signoff", title: "Added when it's sent" }, view.state.setup.sign_off)
-        : null,
-      h("p", { class: "sent-note" }, deliveryNote(p)),
+      renderChecks(m.checks),
     ),
     h(
       "aside",
@@ -757,6 +805,139 @@ function deliveryNote(p) {
   if (p.status === "ready") return `Written ${when(p.message.written_at)}. It goes to your Gmail drafts on the next run.`;
   return `Written ${when(p.message.written_at)}.`;
 }
+
+const CHECK_MARK = { passed: "✓", failed: "✗", skipped: "–" };
+
+function renderChecks(checks) {
+  if (!checks?.length) return null;
+  return h(
+    "section",
+    { class: "checks", "aria-labelledby": "checks-title" },
+    h("h3", { id: "checks-title" }, "How it was checked"),
+    h(
+      "ul",
+      {},
+      checks.map((c) =>
+        h(
+          "li",
+          { class: `check ${c.state}`, title: c.detail || null },
+          h("span", { class: "tick", "aria-hidden": "true" }, CHECK_MARK[c.state]),
+          h("span", { class: "visually-hidden" }, `${c.state}: `),
+          h("span", {}, c.label),
+          c.state === "skipped" ? h("small", {}, "Runs once every other check passes") : null,
+        ),
+      ),
+    ),
+  );
+}
+
+const SVG = "http://www.w3.org/2000/svg";
+
+function svg(tag, attrs = {}, ...children) {
+  const el = document.createElementNS(SVG, tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  for (const c of children) el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  return el;
+}
+
+function postmark(d) {
+  if (!d || d.status !== "done") return null;
+  const sent = d.route === "auto";
+  const day = d.started_at
+    ? new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(new Date(d.started_at))
+    : "";
+  const label = sent ? `Sent ${day}` : `Saved to Gmail drafts ${day}`;
+  const wave = (y) => `M4 ${y} q9 -5 18 0 t18 0 t18 0 t18 0`;
+  return svg(
+    "svg",
+    {
+      class: `postmark ${sent ? "is-sent" : "is-draft"}`,
+      viewBox: "0 0 190 120",
+      role: "img",
+      "aria-label": label,
+    },
+    svg("path", { d: wave(44) }),
+    svg("path", { d: wave(60) }),
+    svg("path", { d: wave(76) }),
+    svg("circle", { cx: "128", cy: "60", r: "52" }),
+    svg("circle", { cx: "128", cy: "60", r: "44", class: "thin" }),
+    svg("text", { x: "128", y: "58", class: "big" }, sent ? "SENT" : "DRAFT"),
+    svg("text", { x: "128", y: "80", class: "small" }, day.toUpperCase()),
+  );
+}
+
+// The source drawer: the whole page or profile a claim quotes, with every quote highlighted.
+
+function openSource(sourceId, n) {
+  const letter = view.letter;
+  const source = letter?.person.sources[sourceId];
+  if (!source) return;
+  const text = source.text;
+  const quotes = [];
+  letter.ordered.forEach((claim, i) => {
+    if (claim.source_id !== sourceId) return;
+    let at = text.indexOf(claim.quote);
+    if (at < 0) at = text.toLowerCase().indexOf(claim.quote.toLowerCase());
+    const end = at + claim.quote.length;
+    if (at < 0 || quotes.some((q) => at < q.end && end > q.start)) return;
+    quotes.push({ start: at, end, n: i + 1 });
+  });
+  quotes.sort((a, b) => a.start - b.start);
+  const parts = [];
+  let pos = 0;
+  for (const q of quotes) {
+    parts.push(text.slice(pos, q.start));
+    parts.push(
+      h(
+        "mark",
+        { class: `quote${q.n === n ? " lit" : ""}`, id: `quote-${q.n}` },
+        text.slice(q.start, q.end),
+      ),
+      h("sup", { class: "ref", "aria-hidden": "true" }, q.n),
+    );
+    pos = q.end;
+  }
+  parts.push(text.slice(pos));
+
+  const href = safeHref(source.url);
+  const drawer = $("drawer");
+  view.drawerReturn = document.activeElement;
+  drawer.replaceChildren(
+    h(
+      "header",
+      {},
+      h(
+        "div",
+        {},
+        h("h2", { id: "drawer-title" }, source.label),
+        href
+          ? h("a", { href, target: "_blank", rel: "noopener noreferrer" }, host(href) + new URL(href).pathname)
+          : h("p", { class: "where" }, "From profile.yaml"),
+      ),
+      h("button", { type: "button", onclick: closeSource }, "Close"),
+    ),
+    h("p", { class: "lead" }, quotes.length === 1 ? "The quote in context" : "Each quote in context"),
+    h("div", { class: "source-text" }, parts),
+  );
+  drawer.hidden = false;
+  requestAnimationFrame(() => {
+    drawer.classList.add("open");
+    drawer.querySelector("header button").focus();
+    $(`quote-${n}`)?.scrollIntoView({ block: "center" });
+  });
+}
+
+function closeSource() {
+  const drawer = $("drawer");
+  if (drawer.hidden) return;
+  drawer.classList.remove("open");
+  drawer.hidden = true;
+  view.drawerReturn?.focus?.();
+}
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") closeSource();
+});
 
 function placeNotes() {
   const margin = document.querySelector(".margin");

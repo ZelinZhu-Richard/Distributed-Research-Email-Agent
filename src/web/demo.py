@@ -5,16 +5,25 @@ The sample lives in its own database, so it never mixes with your real list.
 
 from __future__ import annotations
 
+import asyncio
 import json
+import logging
+from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime, timedelta
+from functools import partial
 from pathlib import Path
 from typing import Any
+from uuid import UUID
 
 import asyncpg
 
-from src.config import Settings
+from src.config import Mode, Settings
+from src.contacts import set_status
 from src.db.pool import Database
 from src.errors import FatalError
+from src.queue import PRIORITY
+
+logger = logging.getLogger(__name__)
 
 DEMO_DB = "research_agent_demo"
 
@@ -267,6 +276,11 @@ _PEOPLE: list[dict[str, Any]] = [
             "Works on anomaly detection in time series. Related to drift, but less to "
             "forecast intervals."
         ),
+        "page": (
+            "Daniel Cho is an Associate Professor of Computer Science. He works on anomaly "
+            "detection in time series, including methods that tell a real change in the data "
+            "apart from ordinary noise."
+        ),
     },
     {
         "name": "Ana Sousa",
@@ -274,6 +288,12 @@ _PEOPLE: list[dict[str, Any]] = [
         "kind": "professor",
         "title": "Assistant Professor of Computer Science",
         "status": "researched",
+        "page": (
+            "Ana Sousa is an Assistant Professor of Computer Science. Her lab studies how to "
+            "evaluate machine learning models after deployment, with a focus on uncertainty "
+            "estimates for time series. She welcomes emails from undergraduates interested in "
+            "research."
+        ),
     },
     {
         "name": "Leo Martins",
@@ -358,6 +378,8 @@ async def fill(db: Database) -> None:
                 "VALUES ($1, $2, $3, $4)",
                 contact, "THEM:1", url, p["page"],
             )  # fmt: skip
+            if "body" not in p:
+                continue
             claims = [{"text": t, "source_id": s, "quote": q} for t, s, q in p["claims"]]
             await conn.execute(
                 """
@@ -382,3 +404,249 @@ def _reason(p: dict[str, Any]) -> str | None:
     if p.get("problems"):
         return "The draft failed its checks: " + " ".join(p["problems"])
     return p.get("fit_reason") if p["status"] in ("assessed", "not_a_fit") else None
+
+
+# The sample run: what a real run would do to the three people still on their way.
+_LEO_PAGE = (
+    "Leo Martins is a Lecturer in Statistics. He teaches the undergraduate course on time series "
+    "and coordinates the department's tutoring program."
+)
+_FITS = {
+    "Leo Martins": (
+        5,
+        "Teaches time series, but his page mentions no research group or projects.",
+        "not_a_fit",
+    ),
+    "Ana Sousa": (
+        9,
+        "Studies how deployed models' uncertainty holds up over time, and welcomes undergraduates.",
+        "assessed",
+    ),
+}
+_RUN_EMAILS: dict[str, dict[str, Any]] = {
+    "Ana Sousa": {
+        "goal": "summer-research",
+        "angle": "Her lab tests uncertainty after deployment, close to what your tool checks.",
+        "ask": _RESEARCH_ASK,
+        "subject": "Your work on uncertainty after deployment",
+        "body": (
+            "Dear Professor Sousa,\n\n"
+            f"{_INTRO}. Your lab's work on how to evaluate machine learning models after "
+            "deployment, with a focus on uncertainty estimates for time series, caught my "
+            f"interest. On a much smaller scale, {_TOOL}.\n\n"
+            "Your page says you welcome emails from undergraduates interested in research. If "
+            "you have a moment, would you be open to a short chat about whether there might be "
+            "a place for me in your lab in summer 2027? I would completely understand if not."
+            "\n\nThank you for your time."
+        ),
+        "claims": [
+            (_INTRO, "ME:intro", _INTRO),
+            (
+                "how to evaluate machine learning models after deployment, with a focus on "
+                "uncertainty estimates for time series",
+                "THEM:1",
+                "how to evaluate machine learning models after deployment, with a focus on "
+                "uncertainty estimates for time series",
+            ),
+            (_TOOL, "ME:forecasting-project", _TOOL),
+            (
+                "you welcome emails from undergraduates interested in research",
+                "THEM:1",
+                "She welcomes emails from undergraduates interested in research.",
+            ),
+        ],
+    },
+    "Daniel Cho": {
+        "goal": "paper-question",
+        "angle": "Ask how he tells real drift from noise, which your tool needs.",
+        "ask": "Whether they might have a moment to answer one question about their method.",
+        "subject": "A small question about telling drift from noise",
+        "body": (
+            "Dear Professor Cho,\n\n"
+            f"{_INTRO}. Your work on anomaly detection in time series, including methods that "
+            "tell a real change in the data apart from ordinary noise, raised a question for "
+            f"me. {_TOOL}, and I'm not sure how best to tell real drift from noise before it "
+            "raises a flag.\n\n"
+            "If you have a moment, could you point me toward the approach you would suggest? "
+            "Please don't feel any obligation to reply.\n\nThank you for your time."
+        ),
+        "claims": [
+            (_INTRO, "ME:intro", _INTRO),
+            (
+                "anomaly detection in time series",
+                "THEM:1",
+                "He works on anomaly detection in time series",
+            ),
+            (
+                "methods that tell a real change in the data apart from ordinary noise",
+                "THEM:1",
+                "methods that tell a real change in the data apart from ordinary noise",
+            ),
+            (_TOOL, "ME:forecasting-project", _TOOL),
+        ],
+    },
+}
+_RUN_PEOPLE = ("Leo Martins", "Ana Sousa", "Daniel Cho")
+_BY_NAME = {p["name"]: p for p in _PEOPLE}
+
+
+class _StoppedError(Exception):
+    pass
+
+
+class DemoRun:
+    """A scripted run over the sample people, so the dashboard can be shown without API keys.
+
+    It changes the sample database the way a real run would, one visible step at a time, and
+    puts the three people back where they started before each run, so it can be shown again.
+    Nothing is fetched, no model is called, and nothing is sent.
+    """
+
+    def __init__(self, db: Database, step_s: float = 1.1) -> None:
+        self._db, self._step_s = db, step_s
+        self.mode: Mode | None = None
+        self.error: str | None = None
+        self.started_at: datetime | None = None
+        self.finished_at: datetime | None = None
+        self.calls = 0
+        self._task: asyncio.Task[None] | None = None
+        self._stopping = False
+
+    @property
+    def running(self) -> bool:
+        return self._task is not None and not self._task.done()
+
+    def start(self, mode: Mode) -> None:
+        if self.running:
+            raise FatalError("A run is already going.")
+        self.mode, self.error, self.calls, self._stopping = mode, None, 0, False
+        self.started_at, self.finished_at = datetime.now(UTC), None
+        self._task = asyncio.create_task(self._go(mode))
+
+    def stop(self) -> None:
+        self._stopping = True
+
+    async def close(self) -> None:
+        if self._task is not None and self.running:
+            self._task.cancel()
+            await asyncio.gather(self._task, return_exceptions=True)
+
+    def describe(self) -> dict[str, Any]:
+        return {
+            "running": self.running,
+            "stopping": self._stopping and self.running,
+            "mode": self.mode,
+            "error": self.error,
+            "started_at": self.started_at.isoformat() if self.started_at else None,
+            "finished_at": self.finished_at.isoformat() if self.finished_at else None,
+            "claude_calls": self.calls,
+            "sample": True,
+        }
+
+    async def _go(self, mode: Mode) -> None:
+        try:
+            ids = await self._reset()
+            leo, ana, dan = ids["Leo Martins"], ids["Ana Sousa"], ids["Daniel Cho"]
+            await self._step("research", leo, partial(self._research, leo))
+            await self._step("assess", leo, partial(self._judge, leo, "Leo Martins"), calls=1)
+            await self._step("assess", ana, partial(self._judge, ana, "Ana Sousa"), calls=1)
+            for who in (ana, dan):
+                await set_status(self._db, who, "selected")
+            for who, name in ((ana, "Ana Sousa"), (dan, "Daniel Cho")):
+                await self._step("compose", who, partial(self._write, who, name), calls=3)
+            if mode != "preview":
+                for who in (ana, dan):
+                    await self._step("deliver", who, partial(self._deliver, who))
+        except _StoppedError:
+            pass
+        except Exception as exc:
+            logger.exception("sample run failed")
+            self.error = f"The sample run stopped: {type(exc).__name__}: {exc}"
+        finally:
+            await self._db.execute("UPDATE jobs SET status = 'done' WHERE status = 'running'")
+            self.finished_at = datetime.now(UTC)
+
+    async def _step(
+        self, kind: str, contact_id: UUID, action: Callable[[], Awaitable[None]], calls: int = 0
+    ) -> None:
+        """Show the job as running for a moment, count its Claude calls, then do it."""
+        if self._stopping:
+            raise _StoppedError
+        await self._db.execute(
+            """
+            INSERT INTO jobs (kind, target_id, priority, status) VALUES ($1, $2, $3, 'running')
+            ON CONFLICT (kind, target_id) DO UPDATE SET status = 'running'
+            """,
+            kind, contact_id, PRIORITY[kind],
+        )  # fmt: skip
+        for _ in range(calls + 1):
+            await asyncio.sleep(self._step_s / (calls + 1))
+            self.calls += 1
+        self.calls -= 1
+        await action()
+        await self._db.execute(
+            "UPDATE jobs SET status = 'done' WHERE kind = $1 AND target_id = $2", kind, contact_id
+        )
+
+    async def _reset(self) -> dict[str, UUID]:
+        rows = await self._db.fetch(
+            "SELECT id, full_name FROM contacts WHERE full_name = ANY($1)", list(_RUN_PEOPLE)
+        )
+        ids = {r["full_name"]: r["id"] for r in rows}
+        if len(ids) != len(_RUN_PEOPLE):
+            raise FatalError("The sample people are missing. Restart with: ui --demo")
+        everyone = list(ids.values())
+        await self._db.execute("DELETE FROM messages WHERE contact_id = ANY($1)", everyone)
+        await self._db.execute("DELETE FROM deliveries WHERE contact_id = ANY($1)", everyone)
+        await self._db.execute("DELETE FROM jobs WHERE target_id = ANY($1)", everyone)
+        await self._db.execute("DELETE FROM evidence WHERE contact_id = $1", ids["Leo Martins"])
+        for name, contact_id in ids.items():
+            p = _BY_NAME[name]
+            await self._db.execute(
+                """
+                UPDATE contacts SET status = $2, fit_score = $3, fit_reason = $4,
+                    status_reason = $5
+                WHERE id = $1
+                """,
+                contact_id, p["status"], p.get("fit"), p.get("fit_reason"), _reason(p),
+            )  # fmt: skip
+        return ids
+
+    async def _research(self, contact_id: UUID) -> None:
+        url = await self._db.fetchval("SELECT profile_url FROM contacts WHERE id = $1", contact_id)
+        await self._db.execute(
+            "INSERT INTO evidence (contact_id, source_id, url, content) VALUES ($1, $2, $3, $4)",
+            contact_id, "THEM:1", url, _LEO_PAGE,
+        )  # fmt: skip
+        await set_status(self._db, contact_id, "researched")
+
+    async def _judge(self, contact_id: UUID, name: str) -> None:
+        score, reason, status = _FITS[name]
+        await self._db.execute(
+            "UPDATE contacts SET fit_score = $2, fit_reason = $3 WHERE id = $1",
+            contact_id, score, reason,
+        )  # fmt: skip
+        await set_status(self._db, contact_id, status, reason)
+
+    async def _write(self, contact_id: UUID, name: str) -> None:
+        e = _RUN_EMAILS[name]
+        claims = [{"text": t, "source_id": s, "quote": q} for t, s, q in e["claims"]]
+        await self._db.execute(
+            """
+            INSERT INTO messages (contact_id, goal_id, ask, angle, subject, body, claims, problems)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, '[]')
+            """,
+            contact_id, e["goal"], e["ask"], e["angle"], e["subject"], e["body"],
+            json.dumps(claims),
+        )  # fmt: skip
+        await set_status(self._db, contact_id, "ready")
+
+    async def _deliver(self, contact_id: UUID) -> None:
+        await self._db.execute(
+            """
+            INSERT INTO deliveries (contact_id, organization_id, route, status)
+            SELECT id, organization_id, 'draft', 'done' FROM contacts WHERE id = $1
+            """,
+            contact_id,
+        )
+        await set_status(self._db, contact_id, "in_drafts")

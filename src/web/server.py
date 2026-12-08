@@ -11,7 +11,7 @@ from collections.abc import Awaitable, Callable
 from contextlib import AbstractAsyncContextManager
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 from uuid import UUID
 
 from aiohttp import web
@@ -26,11 +26,13 @@ from src.actions import (
     retry_person,
 )
 from src.app import App
+from src.checks import summarize_checks
 from src.config import Mode, Settings
 from src.contacts import load_contact
 from src.db.pool import Database
 from src.errors import FatalError, RetryableError
 from src.profile import load_playbooks, load_profile
+from src.web.demo import DemoRun
 from src.worker import Worker
 
 logger = logging.getLogger(__name__)
@@ -121,12 +123,28 @@ class Run:
             "started_at": _iso(self.started_at),
             "finished_at": _iso(self.finished_at),
             "claude_calls": self._app.llm.calls if self._app else 0,
+            "sample": False,
         }
+
+
+class Runner(Protocol):
+    """A run the dashboard can start and watch: a real one, or the sample run in --demo."""
+
+    @property
+    def running(self) -> bool: ...
+
+    def start(self, mode: Mode) -> None: ...
+
+    def stop(self) -> None: ...
+
+    async def close(self) -> None: ...
+
+    def describe(self) -> dict[str, Any]: ...
 
 
 SETTINGS = web.AppKey("settings", Settings)
 DB = web.AppKey("db", Database)
-RUN = web.AppKey("run", Run)
+RUN = web.AppKey("run", Runner)
 DEMO = web.AppKey("demo", bool)
 
 
@@ -266,18 +284,44 @@ async def state(request: web.Request) -> web.Response:
     )
 
 
+def _profile_sources(s: Settings) -> dict[str, dict[str, str | None]]:
+    try:
+        mine = load_profile(s.profile_path).sources()
+    except FatalError:
+        return {}
+    return {key: {"label": "Your profile", "url": None, "text": text} for key, text in mine.items()}
+
+
+def _max_words(s: Settings, kind: str) -> int:
+    try:
+        return load_playbooks(s.playbook_dir)[kind].max_words
+    except (FatalError, KeyError):
+        return 150
+
+
 async def person(request: web.Request) -> web.Response:
-    db = request.app[DB]
+    s, db = request.app[SETTINGS], request.app[DB]
     c = await _contact(request)
     m = await db.fetchrow("SELECT * FROM messages WHERE contact_id = $1", c["id"])
     pages = await db.fetch(
-        "SELECT source_id, url FROM evidence WHERE contact_id = $1 ORDER BY source_id", c["id"]
+        "SELECT source_id, url, content FROM evidence WHERE contact_id = $1 ORDER BY source_id",
+        c["id"],
     )
+    sources: dict[str, dict[str, str | None]] = _profile_sources(s)
+    for page in pages:
+        sources[page["source_id"]] = {
+            "label": "Their page",
+            "url": page["url"],
+            "text": page["content"],
+        }
+    if c["notes"]:
+        sources["NOTES"] = {"label": "Your notes", "url": None, "text": c["notes"]}
     delivery = await db.fetchrow(
         "SELECT route, status, started_at FROM deliveries WHERE contact_id = $1", c["id"]
     )
     message = None
     if m is not None:
+        problems = json.loads(m["problems"])
         message = {
             "goal": m["goal_id"],
             "ask": m["ask"],
@@ -285,7 +329,8 @@ async def person(request: web.Request) -> web.Response:
             "subject": m["subject"],
             "body": m["body"],
             "claims": json.loads(m["claims"]),
-            "problems": json.loads(m["problems"]),
+            "problems": problems,
+            "checks": summarize_checks(problems, _max_words(s, c["kind"])),
             "written_at": _iso(m["written_at"]),
         }
     return web.json_response(
@@ -304,7 +349,7 @@ async def person(request: web.Request) -> web.Response:
             "fit": c["fit_score"],
             "fit_reason": c["fit_reason"],
             "added_by_hand": c["added_by_hand"],
-            "pages": {p["source_id"]: p["url"] for p in pages},
+            "sources": sources,
             "message": message,
             "delivery": dict(delivery, started_at=_iso(delivery["started_at"]))
             if delivery
@@ -348,8 +393,6 @@ async def drop(request: web.Request) -> web.Response:
 
 async def start_run(request: web.Request) -> web.Response:
     mode = (await _body(request)).get("mode")
-    if request.app[DEMO]:
-        raise FatalError("Runs are off for sample data. Start the dashboard without --demo.")
     modes: dict[str | None, Mode] = {"preview": "preview", "draft": "draft"}
     if mode not in modes:
         raise FatalError("Choose preview or draft. Sending directly stays on the command line.")
@@ -362,7 +405,9 @@ async def stop_run(request: web.Request) -> web.Response:
     return web.json_response(request.app[RUN].describe())
 
 
-def make_app(settings: Settings, db: Database, run: Run, *, demo: bool = False) -> web.Application:
+def make_app(
+    settings: Settings, db: Database, run: Runner, *, demo: bool = False
+) -> web.Application:
     app = web.Application(middlewares=[guard])
     app[SETTINGS], app[DB], app[RUN], app[DEMO] = settings, db, run, demo
     app.router.add_get("/", index)
@@ -382,7 +427,7 @@ def make_app(settings: Settings, db: Database, run: Run, *, demo: bool = False) 
 async def serve(
     settings: Settings, db: Database, open_app: OpenApp, *, port: int, browser: bool, demo: bool
 ) -> None:
-    run = Run(settings, db, open_app)
+    run: Runner = DemoRun(db) if demo else Run(settings, db, open_app)
     runner = web.AppRunner(make_app(settings, db, run, demo=demo), access_log=None)
     await runner.setup()
     try:

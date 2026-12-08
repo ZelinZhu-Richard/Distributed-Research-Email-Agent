@@ -8,9 +8,9 @@ from pathlib import Path
 import pytest
 from aiohttp.test_utils import TestClient, TestServer
 
-from src.checks import URL, Claim, Draft, Rules, check_draft
+from src.checks import URL, Claim, Draft, Rules, check_draft, summarize_checks
 from src.profile import load_playbooks, load_profile
-from src.web.demo import fill
+from src.web.demo import DemoRun, fill
 from src.web.server import Run, make_app
 from tests.test_pipeline import BIO
 
@@ -55,7 +55,10 @@ async def test_add_someone_run_a_preview_and_read_their_email(dashboard, site):
     message = detail["message"]
     assert message["subject"] and message["problems"] == []
     assert all(claim["text"] in message["body"] for claim in message["claims"])
-    assert detail["pages"]["THEM:1"] == site.url + "/ada"
+    assert {check["state"] for check in message["checks"]} == {"passed"}
+    page = detail["sources"]["THEM:1"]
+    assert page["url"] == site.url + "/ada" and "uncertainty in forecasts" in page["text"]
+    assert detail["sources"]["ME:intro"]["label"] == "Your profile"
 
 
 async def test_other_websites_cannot_use_it(dashboard, db):
@@ -98,10 +101,46 @@ async def test_sending_directly_stays_on_the_command_line(dashboard):
     assert response.status == 400 and "command line" in (await response.json())["error"]
 
 
+def test_the_checks_say_which_one_failed():
+    problems = ["These numbers aren't in any source: 2019."]
+    states = {c["key"]: c["state"] for c in summarize_checks(problems, 150)}
+    assert states["numbers"] == "failed" and states["claims"] == "passed"
+    assert states["review"] == "skipped"
+    review = summarize_checks(["Unsupported: she never said that"], 150)
+    assert [c["key"] for c in review if c["state"] == "failed"] == ["review"]
+
+
+async def test_the_sample_run_moves_people_along_and_can_be_stopped(db):
+    await fill(db)
+    statuses = "SELECT full_name, status FROM contacts WHERE full_name = ANY($1)"
+    names = ["Leo Martins", "Ana Sousa", "Daniel Cho"]
+    stopped = DemoRun(db, step_s=0.2)
+    stopped.start("draft")
+    stopped.stop()
+    await asyncio.wait_for(stopped._task, 5)
+    assert dict(await db.fetch(statuses, names))["Ana Sousa"] == "researched"
+
+    run = DemoRun(db, step_s=0)
+    run.start("draft")
+    await asyncio.wait_for(run._task, 5)
+    assert run.describe()["error"] is None and run.describe()["sample"]
+    assert dict(await db.fetch(statuses, names)) == {
+        "Leo Martins": "not_a_fit", "Ana Sousa": "in_drafts", "Daniel Cho": "in_drafts",
+    }  # fmt: skip
+    again = DemoRun(db, step_s=0)
+    again.start("preview")
+    await asyncio.wait_for(again._task, 5)
+    assert dict(await db.fetch(statuses, names))["Ana Sousa"] == "ready"
+    assert await db.fetchval("SELECT count(*) FROM jobs WHERE status = 'running'") == 0
+
+
 async def test_sample_emails_pass_the_same_checks_as_real_ones(db):
     await fill(db)
     await fill(db)
     assert await db.fetchval("SELECT count(*) FROM contacts") == 9
+    run = DemoRun(db, step_s=0)
+    run.start("draft")
+    await asyncio.wait_for(run._task, 5)
     profile = load_profile(Path("profile.example.yaml"))
     books, me = load_playbooks(Path("playbooks")), profile.sources()
     links = URL.findall("\n".join([*me.values(), profile.sign_off]))
@@ -114,7 +153,7 @@ async def test_sample_emails_pass_the_same_checks_as_real_ones(db):
         JOIN organizations o ON o.id = c.organization_id
         """
     )
-    assert len(rows) == 5
+    assert len(rows) == 7
     for row in rows:
         goal = profile.goals_for(row["kind"], row["goal_id"])[0]
         rules = Rules(
