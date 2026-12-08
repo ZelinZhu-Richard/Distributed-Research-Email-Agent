@@ -185,10 +185,10 @@ async def _contact(request: web.Request) -> Any:
 
 def _setup(s: Settings) -> tuple[dict[str, Any], dict[str, list[dict[str, str]]]]:
     """What's missing before a run can work, and the kinds and goals the forms offer."""
-    profile_error, name, kinds = None, None, {}
+    profile_error, name, sign_off, kinds = None, None, None, {}
     try:
         profile = load_profile(s.profile_path)
-        name = profile.name
+        name, sign_off = profile.name, profile.sign_off.strip()
         kinds = {
             kind: [{"id": g.id, "want": g.want} for g in profile.goals_for(kind)]
             for kind in load_playbooks(s.playbook_dir)
@@ -197,6 +197,7 @@ def _setup(s: Settings) -> tuple[dict[str, Any], dict[str, list[dict[str, str]]]
         profile_error = str(exc).splitlines()[0]
     setup = {
         "profile_name": name,
+        "sign_off": sign_off,
         "profile_error": profile_error,
         "claude": bool(s.anthropic_api_key.get_secret_value()),
         "gmail": bool(s.gmail_address and s.gmail_app_password.get_secret_value()),

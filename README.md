@@ -56,6 +56,9 @@ Add people, scan a faculty or team page, and start a run: a preview writes the e
 delivering them, and a full run puts them in your Gmail drafts. Open anyone to read their email. Each
 claim is highlighted, and the quote that backs it sits beside it, from their page or your profile.
 
+Each email sits on textured letter paper, on a linen desk, both drawn with
+[Canvas UI](https://canvasui.dev) (see `frontend/`).
+
 The dashboard listens only on your own machine and accepts changes only from its own page. Sending
 directly (auto mode) stays on the command line. The sample people in `--demo` are made up, and runs
 are off there.

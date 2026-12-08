@@ -53,6 +53,23 @@ const view = {
 
 const $ = (id) => document.getElementById(id);
 
+// Paper and linen textures (Canvas UI). Optional: without WebGL2 the page keeps flat colors.
+const effects = import("/static/effects.js").catch(() => null);
+let removePaper = null;
+
+function clearPaper() {
+  removePaper?.();
+  removePaper = null;
+}
+
+function layPaper() {
+  const sheet = $("detail").querySelector(".sheet");
+  if (!sheet) return;
+  effects.then((fx) => {
+    if (fx && sheet.isConnected && !removePaper) removePaper = fx.paperSheet(sheet);
+  });
+}
+
 function h(tag, props = {}, ...children) {
   const el = document.createElement(tag);
   for (const [key, value] of Object.entries(props)) {
@@ -451,6 +468,7 @@ async function loadDetail() {
 }
 
 function renderWelcome() {
+  clearPaper();
   $("detail").replaceChildren(
     h(
       "div",
@@ -558,6 +576,7 @@ function renderDetail(p) {
   if (pageHref) fact("Their page", h("a", { href: pageHref, target: "_blank", rel: "noopener noreferrer" }, host(pageHref)));
   if (p.notes) fact("Your notes", p.notes);
 
+  clearPaper();
   $("detail").replaceChildren(
     h(
       "div",
@@ -573,6 +592,7 @@ function renderDetail(p) {
     h("dl", { class: "facts" }, facts),
     p.message ? renderLetter(p) : renderWaiting(p),
   );
+  layPaper();
   requestAnimationFrame(placeNotes);
 }
 
@@ -701,6 +721,9 @@ function renderLetter(p) {
         h("dd", { class: "subject" }, m.subject),
       ),
       h("p", { class: "body" }, text),
+      view.state.setup.sign_off
+        ? h("p", { class: "body signoff", title: "Added when it's sent" }, view.state.setup.sign_off)
+        : null,
       h("p", { class: "sent-note" }, deliveryNote(p)),
     ),
     h(
@@ -853,4 +876,5 @@ handle("scan-form", "/api/scan", () => "Page queued. Run to find the people on i
 // Start
 
 if (location.hash.length > 1) view.selected = location.hash.slice(1);
+effects.then((fx) => fx?.linenDesk());
 refresh();

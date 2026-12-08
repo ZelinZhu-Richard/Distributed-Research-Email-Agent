@@ -593,12 +593,43 @@ button.danger:hover {
 }
 
 .sheet {
+  position: relative;
+  isolation: isolate;
   background: var(--sheet);
   border-radius: 3px;
   padding: clamp(1.25rem, 3vw, 2.5rem) clamp(1.25rem, 3.5vw, 3rem) 2.25rem;
   box-shadow:
-    0 1px 0 var(--rule),
-    0 20px 40px -28px rgba(26, 33, 71, 0.45);
+    0 1px 1px rgba(26, 33, 71, 0.1),
+    0 26px 50px -30px rgba(26, 33, 71, 0.55);
+}
+
+/* Canvas UI textures, drawn behind content. Flat colors stay underneath as the fallback. */
+
+.sheet > canvas.paper {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.sheet.on-paper {
+  background: transparent;
+}
+
+canvas.linen {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.body.signoff {
+  margin-top: 1.68em;
 }
 
 .envelope {
