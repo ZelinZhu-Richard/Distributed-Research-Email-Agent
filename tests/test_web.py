@@ -1,9 +1,12 @@
+import socket
+
 import pytest
 from aiohttp import web
+from yarl import URL
 
 from src.config import Settings
 from src.errors import PermanentError, RetryableError
-from src.scraper.client import WebClient
+from src.scraper.client import PublicOnlyResolver, WebClient
 from src.scraper.html import email_matches_name, is_public_url, parse_page
 from src.scraper.papers import recent_papers
 
@@ -43,10 +46,73 @@ def test_email_matches_name(email, name, expected):
         ("file:///etc/passwd", False),
         ("http://printer.local/", False),
         ("http://router/", False),
+        ("http://localhost./", False),
+        ("http://127.0.0.1./", False),
+        ("http://127.1/", False),
+        ("http://0x7f.0.0.1/", False),
+        ("http://2130706433/", False),
+        ("http://１２７.０.０.１/", False),  # full-width 127.0.0.1
+        ("http://[::ffff:127.0.0.1]/", False),
+        ("http://[64:ff9b::7f00:1]/", False),
+        ("http://224.0.0.1/", False),
+        ("http://8.8.8.8/", True),
+        ("https://0xdeadbeef.com/", True),
     ],
 )
 def test_is_public_url(url, expected):
     assert is_public_url(url) is expected
+
+
+@pytest.fixture
+def fake_dns(monkeypatch):
+    """Point names at chosen addresses: ``fake_dns['evil.example.com'] = ['127.0.0.1']``."""
+    names: dict[str, list[str]] = {}
+    real_lookup = socket.getaddrinfo
+
+    def lookup(host, port, family=0, type=0, proto=0, flags=0):
+        if host not in names:
+            return real_lookup(host, port, family, type, proto, flags)
+        return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (ip, port)) for ip in names[host]]
+
+    monkeypatch.setattr(socket, "getaddrinfo", lookup)
+    return names
+
+
+async def guarded_fetch(url):
+    client = WebClient(Settings(_env_file=None, allow_private_hosts=False))
+    await client.open()
+    try:
+        return await client.fetch(url)
+    finally:
+        await client.close()
+
+
+@pytest.mark.parametrize("addresses", [["127.0.0.1"], ["93.184.215.14", "127.0.0.1"]])
+async def test_names_that_resolve_to_private_addresses_are_refused(site, fake_dns, addresses):
+    fake_dns["evil.example.com"] = addresses
+    with pytest.raises(PermanentError, match="non-public"):
+        await guarded_fetch(f"http://evil.example.com:{URL(site.url).port}/x")
+    assert site.hits == []  # not even robots.txt
+
+
+async def test_redirects_to_private_names_are_refused(site, fake_dns, monkeypatch):
+    # Pretend this machine is the public internet, so the first hop is allowed.
+    monkeypatch.setattr("src.scraper.client.is_public_address", lambda ip: ip == "127.0.0.1")
+    port = URL(site.url).port
+    fake_dns["good.example.com"] = ["127.0.0.1"]
+    fake_dns["evil.example.com"] = ["10.0.0.1"]
+    site.pages["/x"] = lambda: web.Response(
+        status=302, headers={"Location": f"http://evil.example.com:{port}/secret"}
+    )
+    with pytest.raises(PermanentError, match="evil.example.com is 10.0.0.1"):
+        await guarded_fetch(f"http://good.example.com:{port}/x")
+    assert site.hits == ["/robots.txt", "/x"]
+
+
+async def test_resolver_returns_only_the_addresses_it_checked(fake_dns):
+    fake_dns["good.example.com"] = ["93.184.215.14"]
+    found = await PublicOnlyResolver().resolve("good.example.com", 443)
+    assert [a["host"] for a in found] == ["93.184.215.14"]
 
 
 def test_parse_page_finds_links_emails_and_next_page():

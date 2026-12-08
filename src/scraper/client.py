@@ -5,14 +5,16 @@ from __future__ import annotations
 import asyncio
 import logging
 import random
+import socket
 from urllib.parse import urljoin, urlparse
 from urllib.robotparser import RobotFileParser
 
 import aiohttp
+from aiohttp.abc import AbstractResolver, ResolveResult
 
 from src.config import Settings
 from src.errors import PermanentError, RetryableError
-from src.scraper.html import Page, is_public_url, parse_page
+from src.scraper.html import Page, is_public_address, is_public_url, parse_page
 from src.scraper.rate_limiter import RateLimiter
 
 logger = logging.getLogger(__name__)
@@ -25,6 +27,31 @@ _RETRY_STATUSES = {408, 425, 429, 500, 502, 503, 504}
 _REDIRECTS = {301, 302, 303, 307, 308}
 
 
+class PublicOnlyResolver(AbstractResolver):
+    """Looks names up as usual, then refuses a name if any of its addresses is not public.
+
+    aiohttp connects only to the addresses returned here, so the address checked is the address
+    used: a second lookup can't swap in a private one.
+    """
+
+    def __init__(self) -> None:
+        self._inner = aiohttp.ThreadedResolver()
+
+    async def resolve(
+        self, host: str, port: int = 0, family: socket.AddressFamily = socket.AF_INET
+    ) -> list[ResolveResult]:
+        addresses = await self._inner.resolve(host, port, family)
+        for address in addresses:
+            if not is_public_address(address["host"]):
+                raise PermanentError(
+                    f"Refusing to fetch a non-public address: {host} is {address['host']}"
+                )
+        return addresses
+
+    async def close(self) -> None:
+        await self._inner.close()
+
+
 class WebClient:
     def __init__(self, settings: Settings) -> None:
         self._s = settings
@@ -33,10 +60,13 @@ class WebClient:
         self._session: aiohttp.ClientSession | None = None
 
     async def open(self) -> None:
+        guarded = not self._s.allow_private_hosts
         self._session = aiohttp.ClientSession(
+            connector=aiohttp.TCPConnector(resolver=PublicOnlyResolver() if guarded else None),
             timeout=aiohttp.ClientTimeout(total=self._s.request_timeout_s),
             headers={"User-Agent": self._s.user_agent},
-            trust_env=True,
+            # A proxy from the environment would connect to addresses we never see.
+            trust_env=not guarded,
         )
 
     async def close(self) -> None:
@@ -46,7 +76,6 @@ class WebClient:
     async def fetch(self, url: str) -> Page:
         """Fetch and parse a page. Every hop of a redirect is checked like a fresh URL."""
         for _ in range(_MAX_REDIRECTS + 1):
-            self._check_allowed_host(url)
             if not await self._robots_allow(url):
                 raise PermanentError(f"robots.txt asks bots not to fetch {url}")
             status, headers, body = await self._get(url)
@@ -77,6 +106,7 @@ class WebClient:
 
     async def _get(self, url: str) -> tuple[int, dict[str, str], str]:
         assert self._session is not None, "call open() first"
+        self._check_allowed_host(url)
         site = urlparse(url).netloc
         wait = 0.0
         problem = ""
@@ -107,6 +137,7 @@ class WebClient:
     async def get_json(self, url: str, params: dict[str, str]) -> dict[str, object]:
         """Call a JSON API. Errors name only the URL, so keys in params never reach a log."""
         assert self._session is not None, "call open() first"
+        self._check_allowed_host(url)
         await self._limiter.wait(urlparse(url).netloc)
         try:
             async with self._session.get(url, params=params) as resp:

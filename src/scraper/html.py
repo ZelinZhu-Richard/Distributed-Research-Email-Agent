@@ -6,10 +6,13 @@ import ipaddress
 import re
 import unicodedata
 from dataclasses import dataclass
-from urllib.parse import unquote, urljoin, urlparse
+from urllib.parse import unquote, urljoin
 
 from bs4 import BeautifulSoup
+from yarl import URL
 
+_NAT64 = ipaddress.ip_network("64:ff9b::/96")
+_NUMERIC_LABEL = re.compile(r"[0-9]+|0x[0-9a-f]*")
 _EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
 _AT = re.compile(r"\s*[\[({]\s*at\s*[\])}]\s*", re.IGNORECASE)
 _DOT = re.compile(r"\s*[\[({]\s*dot\s*[\])}]\s*", re.IGNORECASE)
@@ -36,21 +39,43 @@ def normalize(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip().lower()
 
 
-def is_public_url(url: str) -> bool:
-    """True for http(s) links that don't point back into your own machine or network."""
+def is_public_address(address: str) -> bool:
+    """True for an IP address on the public internet, including an IPv4 address inside IPv6."""
     try:
-        parts = urlparse(url)
-        host = (parts.hostname or "").lower()
+        ip = ipaddress.ip_address(address)
     except ValueError:
         return False
+    if not ip.is_global or ip.is_multicast:
+        return False
+    if isinstance(ip, ipaddress.IPv6Address):
+        inner = ip.ipv4_mapped or ip.sixtofour
+        if inner is None and ip in _NAT64:
+            inner = ipaddress.IPv4Address(int(ip) & 0xFFFFFFFF)
+        if inner is not None:
+            return is_public_address(str(inner))
+    return True
+
+
+def is_public_url(url: str) -> bool:
+    """True for http(s) links that don't point back into your own machine or network.
+
+    Reads the host the way aiohttp will, so lookalikes such as full-width digits are caught.
+    A name can still resolve to a private address: WebClient checks every address it connects to.
+    """
+    try:
+        parts = URL(url)
+    except ValueError:
+        return False
+    host = (parts.raw_host or "").lower().rstrip(".")
     if parts.scheme not in ("http", "https") or not host:
         return False
     if host == "localhost" or host.endswith((".localhost", ".local", ".internal")):
         return False
-    try:
-        return ipaddress.ip_address(host).is_global
-    except ValueError:
-        return "." in host
+    labels = host.split(".")
+    if ":" in host or all(_NUMERIC_LABEL.fullmatch(label) for label in labels):
+        # An IP address. Shorthand forms that the OS would accept, like 127.1, don't parse here.
+        return is_public_address(host)
+    return len(labels) > 1
 
 
 def find_emails(text: str) -> set[str]:

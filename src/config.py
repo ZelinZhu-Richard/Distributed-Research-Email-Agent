@@ -38,6 +38,8 @@ class Settings(BaseSettings):
     request_timeout_s: float = 30
     requests_per_second_per_site: float = Field(default=1.0, gt=0)
     max_directory_pages: int = Field(default=5, ge=1)
+    # While False, pages on your own machine or network are refused, and HTTP(S)_PROXY is
+    # ignored, because a proxy connects to addresses the agent can't check. Tests set it True.
     allow_private_hosts: bool = False
 
     # Delivery
