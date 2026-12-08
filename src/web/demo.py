@@ -18,13 +18,19 @@ from src.errors import FatalError
 
 DEMO_DB = "research_agent_demo"
 
-_SIGN_OFF = "Best,\nJordan Example\nhttps://example.com"
 _TOOL = (
     "I built an open-source tool that checks whether forecast intervals stay honest "
     "when data drifts"
 )
 _INTRO = "I'm a second-year statistics student at Example University"
-_LAB = "spent six months in a campus lab cleaning sensor data and writing its analysis pipeline"
+_LAB = "I spent six months in a campus lab cleaning sensor data and writing its analysis pipeline"
+_RESEARCH_ASK = (
+    "Whether they might be open to a short chat about research opportunities in their group "
+    "for summer 2027."
+)
+_INTERNSHIP_ASK = (
+    "Whether they might be open to a short chat about helping their team in summer 2027."
+)
 
 _ORGS = {
     "northgate": ("Northgate University, Statistics", "stats.northgate.example.edu"),
@@ -43,8 +49,8 @@ _PEOPLE: list[dict[str, Any]] = [
         "status": "sent",
         "fit": 9,
         "fit_reason": (
-            "Her group keeps forecast intervals valid under distribution shift, which is the "
-            "exact failure your tool tests for, and she is recruiting summer students."
+            "Her group keeps forecast intervals valid under distribution shift, close to what "
+            "your tool checks, and she is recruiting summer students."
         ),
         "page": (
             "Maya Lindqvist is an Associate Professor of Statistics. Her group develops conformal "
@@ -54,27 +60,29 @@ _PEOPLE: list[dict[str, Any]] = [
         ),
         "delivery": "auto",
         "goal": "summer-research",
-        "angle": "Her lab fixes the drift problem that your tool detects.",
-        "ask": "A 15-minute call about joining their group for summer 2027.",
-        "subject": "Forecast intervals under drift",
+        "angle": "Her group's work on intervals under drift is close to what your tool checks.",
+        "ask": _RESEARCH_ASK,
+        "subject": "Your work on forecast intervals under drift",
         "body": (
             "Dear Professor Lindqvist,\n\n"
-            "Your group develops conformal prediction methods that keep forecast intervals valid "
-            "when the data distribution shifts. I've been working on the same problem from the "
-            f"other side. {_INTRO}, and {_TOOL}: https://example.com/forecasting\n\n"
-            "Your page says you are recruiting undergraduate researchers for summer projects. "
-            "Would you have 15 minutes for a call about joining your group for summer 2027?\n\n"
-            f"{_SIGN_OFF}"
+            f"{_INTRO}. Your group's work on conformal prediction methods that keep forecast "
+            "intervals valid when the data distribution shifts over time caught my interest. "
+            f"On a much smaller scale, {_TOOL}: https://example.com/forecasting\n\n"
+            "Your page mentions that you are recruiting undergraduate researchers for summer "
+            "projects. If you have a moment, would you be open to a short chat about whether "
+            "there might be a place for me in your group in summer 2027? I would completely "
+            "understand if your schedule doesn't allow it.\n\n"
+            "Thank you very much for your time."
         ),
         "claims": [
+            (_INTRO, "ME:intro", _INTRO),
             (
                 "conformal prediction methods that keep forecast intervals valid when the data "
-                "distribution shifts",
+                "distribution shifts over time",
                 "THEM:1",
                 "conformal prediction methods that keep forecast intervals valid when the data "
                 "distribution shifts over time",
             ),
-            (_INTRO, "ME:intro", _INTRO),
             (_TOOL, "ME:forecasting-project", _TOOL),
             (
                 "you are recruiting undergraduate researchers for summer projects",
@@ -92,7 +100,7 @@ _PEOPLE: list[dict[str, Any]] = [
         "fit": 8,
         "fit_reason": (
             "His 2026 paper measures how fast prediction intervals stop being reliable, a "
-            "question your tool can answer on real data."
+            "question close to the one your tool looks at."
         ),
         "page": (
             "Tomás Okafor is an Assistant Professor of Computer Science. His 2026 paper, "
@@ -102,19 +110,23 @@ _PEOPLE: list[dict[str, Any]] = [
         ),
         "delivery": "draft",
         "goal": "paper-question",
-        "angle": "Ask one precise question his paper leaves open.",
-        "ask": "Answer one specific question about their method by email.",
-        "subject": "A question about Calibration Drift in Deployed Forecasters",
+        "angle": "Ask one small question about his paper that bears on your tool.",
+        "ask": "Whether they might have a moment to answer one question about their method.",
+        "subject": "A small question about your calibration drift paper",
         "body": (
             "Dear Professor Okafor,\n\n"
-            "I read Calibration Drift in Deployed Forecasters, which measures how quickly "
-            f"prediction intervals lose coverage after deployment. {_TOOL}, and your results "
-            "raised a question I couldn't settle on my own.\n\n"
-            "When you measured the loss of coverage, did the forecasters recalibrate on a fixed "
-            "schedule, or only after drift was detected? A one-line answer would help me a lot.\n\n"
-            f"{_SIGN_OFF}"
+            f"{_INTRO}. Your paper, Calibration Drift in Deployed Forecasters, measures how "
+            "quickly prediction intervals lose coverage after deployment, and it raised a "
+            "question I haven't been able to answer on my own.\n\n"
+            "In your measurements, were the forecasters recalibrated on a fixed schedule, or "
+            f"only once drift was detected? I ask because {_TOOL}, and I would like to learn "
+            "the right way to set it up.\n\n"
+            "I know how busy you must be, so please don't feel any obligation to reply. If you "
+            "do have a spare moment, I would be very grateful.\n\n"
+            "Thank you for your time."
         ),
         "claims": [
+            (_INTRO, "ME:intro", _INTRO),
             (
                 "Calibration Drift in Deployed Forecasters",
                 "THEM:1",
@@ -136,8 +148,7 @@ _PEOPLE: list[dict[str, Any]] = [
         "status": "in_drafts",
         "fit": 8,
         "fit_reason": (
-            "A 14-person team building drift monitoring: small enough to need help, and close "
-            "to what you've built."
+            "A 14-person team building drift monitoring: small, and close to what you've built."
         ),
         "page": (
             "Larkspur Data builds monitoring for machine learning models in production. Our team "
@@ -147,16 +158,17 @@ _PEOPLE: list[dict[str, Any]] = [
         ),
         "delivery": "draft",
         "goal": "startup-internship",
-        "angle": "You've built a small version of the thing they sell.",
-        "ask": "A 15-minute call about helping their team in summer 2027.",
-        "subject": "Drift monitoring, summer 2027",
+        "angle": "Her team works on the problem your small tool touches.",
+        "ask": _INTERNSHIP_ASK,
+        "subject": "A student interested in drift monitoring",
         "body": (
             "Hi Priya,\n\n"
-            "Larkspur helps companies catch data drift before it breaks their forecasts. That's "
-            "the failure I built my own small tool around: it checks whether forecast intervals "
-            f"stay honest when data drifts. I also {_LAB}.\n\n"
-            "Would you have 15 minutes for a call about helping your team in summer 2027?\n\n"
-            f"{_SIGN_OFF}"
+            "Larkspur's work helping companies catch data drift before it breaks their forecasts "
+            f"really resonated with me. On a much smaller scale, {_TOOL}. {_LAB}.\n\n"
+            "I'm still a student and have a lot to learn, but if I could ever be useful to your "
+            "team in summer 2027, would you be open to a short chat? No worries at all if the "
+            "timing isn't right.\n\n"
+            "Thank you for your time."
         ),
         "claims": [
             (
@@ -164,11 +176,7 @@ _PEOPLE: list[dict[str, Any]] = [
                 "THEM:1",
                 "helps companies catch data drift before it breaks their forecasts",
             ),
-            (
-                "it checks whether forecast intervals stay honest when data drifts",
-                "ME:forecasting-project",
-                "checks whether forecast intervals stay honest when data drifts",
-            ),
+            (_TOOL, "ME:forecasting-project", _TOOL),
             (_LAB, "ME:lab-work", _LAB),
         ],
     },
@@ -186,15 +194,16 @@ _PEOPLE: list[dict[str, Any]] = [
             "Founder Kenji Watanabe started the company after running his family's bookshop."
         ),
         "goal": "startup-internship",
-        "angle": "Their promise of trustworthy intervals is what your tool checks.",
-        "ask": "A 15-minute call about helping their team in summer 2027.",
-        "subject": "Checking the intervals you ship",
+        "angle": "Their promise of trustworthy intervals is close to what your tool checks.",
+        "ask": _INTERNSHIP_ASK,
+        "subject": "A student interested in trustworthy forecast intervals",
         "body": (
             "Hi Kenji,\n\n"
-            "Quillfeather says every forecast you ship comes with an interval you can trust. "
-            f"{_TOOL}, so I'd love to help test that promise as you grow.\n\n"
-            "Would you have 15 minutes for a call about helping your team in summer 2027?\n\n"
-            f"{_SIGN_OFF}"
+            "Quillfeather's promise that every forecast you ship comes with an interval you can "
+            f"trust stood out to me. As a student, {_TOOL}, so it's a problem I care about.\n\n"
+            "If it would ever be helpful, would you be open to a short chat about whether I "
+            "could help your team in summer 2027? I understand completely if not.\n\n"
+            "Thank you for your time."
         ),
         "claims": [
             (
@@ -218,17 +227,21 @@ _PEOPLE: list[dict[str, Any]] = [
             "for streaming data, including methods that detect change points as data arrives."
         ),
         "goal": "summer-research",
-        "angle": "Change-point detection is the first step your tool depends on.",
-        "ask": "A 15-minute call about joining their group for summer 2027.",
-        "subject": "Change points and forecast intervals",
+        "angle": "Her change-point work relates to the drift your tool looks for.",
+        "ask": _RESEARCH_ASK,
+        "subject": "Your work on change-point detection",
         "body": (
             "Dear Professor Ashby,\n\n"
-            "You have studied sequential hypothesis tests for streaming data since 2019, "
-            f"including methods that detect change points as data arrives. {_TOOL}.\n\n"
-            "Would you have 15 minutes for a call about joining your group for summer 2027?\n\n"
-            f"{_SIGN_OFF}"
+            f"{_INTRO}. Your work on sequential hypothesis tests for streaming data, which you "
+            "have pursued since 2019, including methods that detect change points as data "
+            f"arrives, caught my interest. On a much smaller scale, {_TOOL}.\n\n"
+            "If you have a moment, would you be open to a short chat about whether there might "
+            "be a place for me in your group in summer 2027? I would completely understand if "
+            "not.\n\n"
+            "Thank you for your time."
         ),
         "claims": [
+            (_INTRO, "ME:intro", _INTRO),
             (
                 "sequential hypothesis tests for streaming data",
                 "THEM:1",

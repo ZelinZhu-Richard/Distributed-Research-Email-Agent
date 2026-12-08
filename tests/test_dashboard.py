@@ -8,8 +8,8 @@ from pathlib import Path
 import pytest
 from aiohttp.test_utils import TestClient, TestServer
 
-from src.profile import load_profile
-from src.scraper.html import normalize
+from src.checks import URL, Claim, Draft, Rules, check_draft
+from src.profile import load_playbooks, load_profile
 from src.web.demo import fill
 from src.web.server import Run, make_app
 from tests.test_pipeline import BIO
@@ -98,17 +98,33 @@ async def test_sending_directly_stays_on_the_command_line(dashboard):
     assert response.status == 400 and "command line" in (await response.json())["error"]
 
 
-async def test_sample_claims_quote_their_sources(db):
+async def test_sample_emails_pass_the_same_checks_as_real_ones(db):
     await fill(db)
     await fill(db)
     assert await db.fetchval("SELECT count(*) FROM contacts") == 9
-    me = load_profile(Path("profile.example.yaml")).sources()
+    profile = load_profile(Path("profile.example.yaml"))
+    books, me = load_playbooks(Path("playbooks")), profile.sources()
+    links = URL.findall("\n".join([*me.values(), profile.sign_off]))
     rows = await db.fetch(
-        "SELECT body, claims, content FROM messages JOIN evidence USING (contact_id)"
+        """
+        SELECT c.full_name, c.kind, c.title, o.name AS org, m.*, e.content
+        FROM messages m
+        JOIN evidence e USING (contact_id)
+        JOIN contacts c ON c.id = m.contact_id
+        JOIN organizations o ON o.id = c.organization_id
+        """
     )
     assert len(rows) == 5
     for row in rows:
-        sources = {**me, "THEM:1": row["content"]}
-        for claim in json.loads(row["claims"]):
-            assert normalize(claim["text"]) in normalize(row["body"])
-            assert normalize(claim["quote"]) in normalize(sources[claim["source_id"]])
+        goal = profile.goals_for(row["kind"], row["goal_id"])[0]
+        rules = Rules(
+            recipient=row["full_name"],
+            max_words=books[row["kind"]].max_words,
+            sources={**me, "THEM:1": row["content"]},
+            allowed_numbers_in=f"{goal.want} {goal.ask} {row['title']} {row['org']}",
+            allowed_links=frozenset(u.rstrip(".,;:!?/") for u in links),
+            never_say=tuple(profile.never_say),
+        )
+        claims = [Claim(**claim) for claim in json.loads(row["claims"])]
+        draft = Draft(subject=row["subject"], body=row["body"], claims=claims)
+        assert check_draft(draft, rules) == json.loads(row["problems"]), row["full_name"]
