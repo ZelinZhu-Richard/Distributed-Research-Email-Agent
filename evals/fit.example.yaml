@@ -1,0 +1,10 @@
+# Copy to evals/fit.yaml (git-ignored) and replace with about 20 real people, half yes and half no.
+# The near misses teach you the most.
+- name: Dr. Ada Example
+  kind: professor
+  about: Studies conformal prediction under distribution shift. Currently recruiting undergraduates.
+  contact: true
+- name: Dr. Bo Example
+  kind: professor
+  about: Historian of medieval trade routes.
+  contact: false

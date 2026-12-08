@@ -1,213 +1,118 @@
-"""Async HTTP client with per-domain rate limiting and retry logic.
-
-Wraps ``aiohttp.ClientSession`` and integrates the ``TokenBucketRateLimiter``
-so callers never have to think about throttling or transient-failure recovery.
-"""
+"""A polite web client: obeys robots.txt, paces itself, retries what is worth retrying."""
 
 from __future__ import annotations
 
 import asyncio
 import logging
 import random
-from dataclasses import dataclass
-from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse
+from urllib.robotparser import RobotFileParser
 
 import aiohttp
 
-from src.config import settings
-from src.logging_config import new_trace_id
-from src.scraper.rate_limiter import TokenBucketRateLimiter
+from src.config import Settings
+from src.errors import PermanentError, RetryableError
+from src.scraper.html import Page, is_public_url, parse_page
+from src.scraper.rate_limiter import RateLimiter
 
 logger = logging.getLogger(__name__)
 
-
-@dataclass(frozen=True)
-class ScrapeResult:
-    """Immutable container for a completed scrape attempt."""
-
-    url: str
-    status_code: int
-    html: str | None
-    error: str | None = None
-
-    @property
-    def ok(self) -> bool:
-        return self.status_code == 200 and self.html is not None
+_ATTEMPTS = 3
+_MAX_BYTES = 5_000_000
+_MAX_REDIRECTS = 5
+_MAX_WAIT_S = 60.0
+_RETRY_STATUSES = {408, 425, 429, 500, 502, 503, 504}
+_REDIRECTS = {301, 302, 303, 307, 308}
 
 
-class ScraperClient:
-    """Production-grade async HTTP client.
-
-    Features:
-      - Per-domain token-bucket rate limiting.
-      - Exponential backoff with jitter on 429 / 5xx responses.
-      - Configurable concurrency via ``asyncio.Semaphore``.
-      - Polite User-Agent identification.
-    """
-
-    def __init__(
-        self,
-        rate_limiter: TokenBucketRateLimiter | None = None,
-    ) -> None:
-        self._limiter = rate_limiter or TokenBucketRateLimiter()
-        self._semaphore = asyncio.Semaphore(settings.scraper_max_concurrency)
+class WebClient:
+    def __init__(self, settings: Settings) -> None:
+        self._s = settings
+        self._limiter = RateLimiter(settings.requests_per_second_per_site)
+        self._robots: dict[str, RobotFileParser] = {}
         self._session: aiohttp.ClientSession | None = None
 
-    # ── Lifecycle ─────────────────────────────────────────────────────────
-
     async def open(self) -> None:
-        """Create the underlying ``aiohttp`` session."""
-        if self._session is not None:
-            return
-        timeout = aiohttp.ClientTimeout(total=settings.scraper_request_timeout_s)
         self._session = aiohttp.ClientSession(
-            timeout=timeout,
-            headers={"User-Agent": settings.scraper_user_agent},
+            timeout=aiohttp.ClientTimeout(total=self._s.request_timeout_s),
+            headers={"User-Agent": self._s.user_agent},
+            trust_env=True,
         )
-        logger.info("ScraperClient session opened.")
 
     async def close(self) -> None:
-        """Gracefully close the HTTP session."""
         if self._session is not None:
             await self._session.close()
-            self._session = None
-            logger.info("ScraperClient session closed.")
 
-    async def __aenter__(self) -> "ScraperClient":
-        await self.open()
-        return self
+    async def fetch(self, url: str) -> Page:
+        """Fetch and parse a page. Every hop of a redirect is checked like a fresh URL."""
+        for _ in range(_MAX_REDIRECTS + 1):
+            self._check_allowed_host(url)
+            if not await self._robots_allow(url):
+                raise PermanentError(f"robots.txt asks bots not to fetch {url}")
+            status, headers, body = await self._get(url)
+            if status in _REDIRECTS and headers.get("Location"):
+                url = urljoin(url, headers["Location"])
+                continue
+            if status != 200:
+                raise PermanentError(f"{url} returned HTTP {status}")
+            kind = headers.get("Content-Type", "text/html").split(";")[0].strip().lower()
+            if kind not in ("text/html", "application/xhtml+xml", "text/plain"):
+                raise PermanentError(f"{url} is {kind}, not a web page")
+            return await asyncio.to_thread(parse_page, body, url)
+        raise PermanentError(f"{url} redirects too many times")
 
-    async def __aexit__(self, *exc: object) -> None:
-        await self.close()
+    def _check_allowed_host(self, url: str) -> None:
+        if not self._s.allow_private_hosts and not is_public_url(url):
+            raise PermanentError(f"Refusing to fetch a non-public address: {url}")
 
-    # ── Public API ────────────────────────────────────────────────────────
+    async def _robots_allow(self, url: str) -> bool:
+        parts = urlparse(url)
+        root = f"{parts.scheme}://{parts.netloc}"
+        if root not in self._robots:
+            rules = RobotFileParser()
+            status, _, body = await self._get(f"{root}/robots.txt")
+            rules.parse(body.splitlines() if status == 200 else [])
+            self._robots[root] = rules
+        return self._robots[root].can_fetch(self._s.user_agent, url)
 
-    async def fetch(self, url: str) -> ScrapeResult:
-        """Fetch a single URL, respecting rate limits and retries.
+    async def _get(self, url: str) -> tuple[int, dict[str, str], str]:
+        assert self._session is not None, "call open() first"
+        site = urlparse(url).netloc
+        wait = 0.0
+        problem = ""
+        for attempt in range(1, _ATTEMPTS + 1):
+            await self._limiter.wait(site, wait)
+            try:
+                async with self._session.get(url, allow_redirects=False) as resp:
+                    if resp.status not in _RETRY_STATUSES:
+                        raw = await resp.content.read(_MAX_BYTES + 1)
+                        while len(raw) <= _MAX_BYTES and not resp.content.at_eof():
+                            raw += await resp.content.read(_MAX_BYTES + 1 - len(raw))
+                        if len(raw) > _MAX_BYTES:
+                            raise PermanentError(f"{url} is larger than {_MAX_BYTES:,} bytes")
+                        body = raw.decode(resp.charset or "utf-8", errors="replace")
+                        return resp.status, {k.title(): v for k, v in resp.headers.items()}, body
+                    problem = f"HTTP {resp.status}"
+                    retry_after = resp.headers.get("Retry-After", "")
+            except (TimeoutError, aiohttp.ClientError) as exc:
+                problem, retry_after = f"{type(exc).__name__}: {exc}", ""
+            wait = random.uniform(0, 2**attempt)
+            if retry_after.isdigit():
+                wait = max(wait, float(retry_after))
+            if wait > _MAX_WAIT_S:
+                break
+            logger.info("fetch failed", extra={"url": url, "problem": problem})
+        raise RetryableError(f"Couldn't fetch {url}: {problem}")
 
-        Returns a ``ScrapeResult`` regardless of success or failure so the
-        caller never needs to handle raw exceptions for HTTP-level errors.
-        """
-        trace_id = new_trace_id()
-        domain = urlparse(url).netloc
-
-        async with self._semaphore:
-            return await self._fetch_with_retry(url, domain, trace_id)
-
-    async def fetch_many(self, urls: list[str]) -> list[ScrapeResult]:
-        """Fetch multiple URLs concurrently.
-
-        The concurrency semaphore and per-domain rate limiters ensure
-        we never overwhelm any single target.
-        """
-        tasks = [asyncio.create_task(self.fetch(url)) for url in urls]
-        return list(await asyncio.gather(*tasks))
-
-    # ── Internals ─────────────────────────────────────────────────────────
-
-    async def _fetch_with_retry(
-        self, url: str, domain: str, trace_id: str
-    ) -> ScrapeResult:
-        """Execute a GET request with exponential backoff on transient errors."""
-        assert self._session is not None, "Call `open()` before fetching."
-
-        last_error: str | None = None
-
-        for attempt in range(1, settings.retry_max_attempts + 1):
-            async with self._limiter.acquire(domain):
-                try:
-                    logger.info(
-                        "Fetching URL",
-                        extra={
-                            "url": url,
-                            "attempt": attempt,
-                            "trace_id": trace_id,
-                        },
-                    )
-                    async with self._session.get(url) as resp:
-                        status = resp.status
-
-                        if status == 200:
-                            html = await resp.text()
-                            logger.info(
-                                "Fetch succeeded",
-                                extra={
-                                    "url": url,
-                                    "status": status,
-                                    "bytes": len(html),
-                                },
-                            )
-                            return ScrapeResult(
-                                url=url, status_code=status, html=html
-                            )
-
-                        # ── Retryable status codes ────────────────────────
-                        if status == 429 or 500 <= status < 600:
-                            last_error = f"HTTP {status}"
-                            delay = self._backoff_delay(attempt)
-
-                            # Honour Retry-After header when present.
-                            retry_after = resp.headers.get("Retry-After")
-                            if retry_after and retry_after.isdigit():
-                                delay = max(delay, float(retry_after))
-
-                            logger.warning(
-                                "Retryable HTTP error",
-                                extra={
-                                    "url": url,
-                                    "status": status,
-                                    "attempt": attempt,
-                                    "retry_in_s": f"{delay:.2f}",
-                                },
-                            )
-                            await asyncio.sleep(delay)
-                            continue
-
-                        # ── Non-retryable status codes ────────────────────
-                        body_preview = (await resp.text())[:500]
-                        logger.error(
-                            "Non-retryable HTTP error",
-                            extra={"url": url, "status": status, "body": body_preview},
-                        )
-                        return ScrapeResult(
-                            url=url,
-                            status_code=status,
-                            html=None,
-                            error=f"HTTP {status}",
-                        )
-
-                except asyncio.TimeoutError:
-                    last_error = "Timeout"
-                    logger.warning(
-                        "Request timed out",
-                        extra={"url": url, "attempt": attempt},
-                    )
-                except aiohttp.ClientError as exc:
-                    last_error = str(exc)
-                    logger.warning(
-                        "Client error",
-                        extra={"url": url, "attempt": attempt, "error": last_error},
-                    )
-
-            # Backoff before next attempt (outside the rate-limiter context).
-            if attempt < settings.retry_max_attempts:
-                delay = self._backoff_delay(attempt)
-                await asyncio.sleep(delay)
-
-        # All retries exhausted.
-        logger.error(
-            "All retries exhausted",
-            extra={"url": url, "last_error": last_error},
-        )
-        return ScrapeResult(url=url, status_code=0, html=None, error=last_error)
-
-    @staticmethod
-    def _backoff_delay(attempt: int) -> float:
-        """Exponential backoff with full jitter.
-
-        delay = random(0, min(cap, base * 2^attempt))
-        """
-        exp = settings.retry_base_delay_s * (2 ** (attempt - 1))
-        cap = min(exp, settings.retry_max_delay_s)
-        return random.uniform(0, cap)
+    async def get_json(self, url: str, params: dict[str, str]) -> dict[str, object]:
+        """Call a JSON API. Errors name only the URL, so keys in params never reach a log."""
+        assert self._session is not None, "call open() first"
+        await self._limiter.wait(urlparse(url).netloc)
+        try:
+            async with self._session.get(url, params=params) as resp:
+                if resp.status != 200:
+                    raise RetryableError(f"{url} returned HTTP {resp.status}")
+                data = await resp.json()
+        except (TimeoutError, aiohttp.ClientError) as exc:
+            raise RetryableError(f"{url} failed: {type(exc).__name__}") from None
+        return data if isinstance(data, dict) else {}
