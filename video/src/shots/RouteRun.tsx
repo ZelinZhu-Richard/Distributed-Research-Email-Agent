@@ -18,10 +18,10 @@ const L = layout.run;
 const ROUTE_Y = L.route.y + L.route.h / 2;
 const STILL_END = 12;
 const DIVE_END = 26;
-const TRAVEL_END = 92;
+export const TRAVEL_END = 92;
 const PUSH_END = 102;
 const START_X = L.stops[0].x + 105;
-const STOP_AT = 5; // "In Gmail drafts"
+export const STOP_AT = 5; // "In Gmail drafts"
 const END_X = L.stops[STOP_AT].x + L.stops[STOP_AT].w / 2;
 const ZOOM = 2.0;
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
@@ -41,7 +41,7 @@ const camAt = (f: number): Cam => {
 };
 
 // Each count pops 6f before the camera centre reaches its stop; stops past the brake pop in turn.
-const popFrame = (i: number) => {
+export const popFrame = (i: number) => {
   const x = L.stops[i].x + Math.min(40, L.stops[i].w / 2);
   for (let f = DIVE_END; f <= TRAVEL_END; f++) if (travelX(f) >= x) return f - 6;
   return TRAVEL_END - 4 + (i - STOP_AT) * 3;

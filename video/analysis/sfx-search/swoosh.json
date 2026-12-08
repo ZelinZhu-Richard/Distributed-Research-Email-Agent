@@ -1,0 +1,112 @@
+{
+  "provider": "freesound",
+  "query": "quick swoosh",
+  "license_policy": "cc0",
+  "ordering": "relevance; popularity is supporting evidence only",
+  "results": [
+    {
+      "id": "fs:489996",
+      "title": "Swoosh03",
+      "author": "falcospizaetus",
+      "duration_seconds": 1.11456,
+      "preview_url": "https://cdn.freesound.org/previews/489/489996_10570192-hq.mp3",
+      "downloads": 286,
+      "page_url": "https://freesound.org/people/falcospizaetus/sounds/489996/",
+      "license_label": "Creative Commons 0",
+      "description": "Quick movement sound. Fitting for hits, jumps or scene cuts.",
+      "rating": 3.5,
+      "rating_count": 6
+    },
+    {
+      "id": "fs:372899",
+      "title": "Quick Swhooshing Noise",
+      "author": "FairhavenCollection",
+      "duration_seconds": 0.700771,
+      "preview_url": "https://cdn.freesound.org/previews/372/372899_4357738-hq.mp3",
+      "downloads": 3022,
+      "page_url": "https://freesound.org/people/FairhavenCollection/sounds/372899/",
+      "license_label": "Creative Commons 0",
+      "description": "Me wagging a plastic rod through the air quickly. Recorded with a Zoom H2.",
+      "rating": 4.8,
+      "rating_count": 24
+    },
+    {
+      "id": "fs:389590",
+      "title": "Swing Woosh",
+      "author": "Jofae",
+      "duration_seconds": 0.315442,
+      "preview_url": "https://cdn.freesound.org/previews/389/389590_6512973-hq.mp3",
+      "downloads": 12256,
+      "page_url": "https://freesound.org/people/Jofae/sounds/389590/",
+      "license_label": "Creative Commons 0",
+      "description": "I love whoosh sound effects, so here you guys go with a free one I made! It&#x27;s not the best quality, but hopefully it&#x27;s good enough for you to use in some of your projects :) It was recorded by me swinging a bullwhip quickly through the air. Have fun, and God bless! Connect with me on YouTube: https://www.youtube.com/channel/UCxBymsALxL2TdnaCPoI1pog?view_as=subscriber Patreon: https://www.patreon.com/Josepharaoh99",
+      "rating": 4.6,
+      "rating_count": 118
+    },
+    {
+      "id": "fs:877976",
+      "title": "Swish Swipe Short",
+      "author": "Qvantor",
+      "duration_seconds": 0.871104,
+      "preview_url": "https://cdn.freesound.org/previews/877/877976_19512113-hq.mp3",
+      "downloads": 228,
+      "page_url": "https://freesound.org/people/Qvantor/sounds/877976/",
+      "license_label": "Creative Commons 0",
+      "description": "Short bright swish, like a swung stick or blade, for swings, swipes, sword moves and quick UI motion. Open its preset in Chisper, a free browser synth, and tweak it to your needs: https://chisper.qvantor.org/?preset=327f145a-e164-40da-89aa-131543130e5b",
+      "rating": null,
+      "rating_count": null
+    },
+    {
+      "id": "fs:742960",
+      "title": "Woosh - Metal Skimmer 6",
+      "author": "Sadiquecat",
+      "duration_seconds": 0.279729,
+      "preview_url": "https://cdn.freesound.org/previews/742/742960_5287430-hq.mp3",
+      "downloads": 240,
+      "page_url": "https://freesound.org/people/Sadiquecat/sounds/742960/",
+      "license_label": "Creative Commons 0",
+      "description": "More in pack! Subject : Swinging a metal skimmer. Date : 2024 06 22 Location : France indoor Notes : Hardware : Zoom H5 as recorder with a Rode NT5 mono mic. WS8 Windshield. Processing : Trim, normalized, fade in/out, denoised -12db ish, in Audacity. Tips : Slow down the sample for a smoother more cinematic whoosh! Attribution is greatly appreciated but not required. Recommendation : X sound by Sadiquecat on Freesound.org in CC0 licence. Hope you enjoy :) PS: Id love to hear how you use this sound, feel free to link your creations or share how/why you listen to this :)",
+      "rating": 4.7,
+      "rating_count": 3
+    },
+    {
+      "id": "fs:475136",
+      "title": "FX - Swoosh - Knife (High Pitch)",
+      "author": "bolkmar",
+      "duration_seconds": 0.595063,
+      "preview_url": "https://cdn.freesound.org/previews/475/475136_2927958-hq.mp3",
+      "downloads": 713,
+      "page_url": "https://freesound.org/people/bolkmar/sounds/475136/",
+      "license_label": "Creative Commons 0",
+      "description": "Light and quick swoosh made with metalic objects, recorded on Tascam DR-05 V2 and processed on Adobe Audition CC.",
+      "rating": 4.1,
+      "rating_count": 7
+    },
+    {
+      "id": "fs:779808",
+      "title": "Swoosh",
+      "author": "UriahJabez",
+      "duration_seconds": 1.11456,
+      "preview_url": "https://cdn.freesound.org/previews/779/779808_16730177-hq.mp3",
+      "downloads": 367,
+      "page_url": "https://freesound.org/people/UriahJabez/sounds/779808/",
+      "license_label": "Creative Commons 0",
+      "description": "Quick swoosh sound made by mouth into Rode Mic",
+      "rating": 4.5,
+      "rating_count": 6
+    },
+    {
+      "id": "fs:60006",
+      "title": "Swoosh Metal Rod Swing Sound made with Bamboo Stick",
+      "author": "qubodup",
+      "duration_seconds": 0.394172,
+      "preview_url": "https://cdn.freesound.org/previews/60/60006_71257-hq.mp3",
+      "downloads": 8823,
+      "page_url": "https://freesound.org/people/qubodup/sounds/60006/",
+      "license_label": "Creative Commons 0",
+      "description": "I use a bamboo stick to generate some wind *swash* sounds. This recording was made with a Zoom H2. The sound of moving something thin, solid quickly.",
+      "rating": 4.3,
+      "rating_count": 84
+    }
+  ]
+}

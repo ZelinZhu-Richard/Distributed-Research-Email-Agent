@@ -24,12 +24,12 @@ const CAMS: Cam[] = [
   { cx: 1090, cy: 790, zoom: 1.3 }, // the letter beside the open drawer
 ];
 const FLY = 16; // overview → letter
-const DRAW = 38; // first highlighter stroke
+export const DRAW = 38; // first highlighter stroke
 const STROKE = 7; // frames per highlighted line
-const CLAIM_GAP = 10;
+export const CLAIM_GAP = 10;
 const LEG = [90, 128]; // cursor starts each station
-const clickAt = LEG[1] + 22; // the note-4 click, as in the demo (leg start + 22)
-const DRAWER_AT = clickAt + 2;
+export const clickAt = LEG[1] + 22; // the note-4 click, as in the demo (leg start + 22)
+export const DRAWER_AT = clickAt + 2;
 const BACK = DRAWER_AT;
 
 const camAt = (f: number): Cam => {

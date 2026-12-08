@@ -1,0 +1,112 @@
+{
+  "provider": "freesound",
+  "query": "marker pen writing",
+  "license_policy": "cc0",
+  "ordering": "relevance; popularity is supporting evidence only",
+  "results": [
+    {
+      "id": "fs:335955",
+      "title": "marker-whiteboard-squeak02",
+      "author": "newagesoup",
+      "duration_seconds": 2.75,
+      "preview_url": "https://cdn.freesound.org/previews/335/335955_4067257-hq.mp3",
+      "downloads": 352,
+      "page_url": "https://freesound.org/people/newagesoup/sounds/335955/",
+      "license_label": "Creative Commons 0",
+      "description": "Writing on a whiteboard. Created by combining these sounds; http://freesound.org/people/edctrainer/sounds/251677/ http://freesound.org/people/jeicob22/sounds/186385/ Cut up, EQ'd and compressed just for you!",
+      "rating": 4.6,
+      "rating_count": 5
+    },
+    {
+      "id": "fs:321137",
+      "title": "Sharpie marker drawing circle 01.wav",
+      "author": "elliott.klein",
+      "duration_seconds": 0.805333,
+      "preview_url": "https://cdn.freesound.org/previews/321/321137_2816253-hq.mp3",
+      "downloads": 5393,
+      "page_url": "https://freesound.org/people/elliott.klein/sounds/321137/",
+      "license_label": "Creative Commons 0",
+      "description": "Drawing a circle with a Super Sharpie Permanent Marker. Recorded using an AKG Blue Line se300b/ck93 mic.",
+      "rating": 4.8,
+      "rating_count": 44
+    },
+    {
+      "id": "fs:687127",
+      "title": "Drawing circles by pen.m4a",
+      "author": "cokolwiek555666",
+      "duration_seconds": 0.298667,
+      "preview_url": "https://cdn.freesound.org/previews/687/687127_14188826-hq.mp3",
+      "downloads": 92,
+      "page_url": "https://freesound.org/people/cokolwiek555666/sounds/687127/",
+      "license_label": "Creative Commons 0",
+      "description": "Sound of me drawing circles by blue marker on piece of paper",
+      "rating": null,
+      "rating_count": null
+    },
+    {
+      "id": "fs:277312",
+      "title": "Pencil Writing on Paper",
+      "author": "elliotlp",
+      "duration_seconds": 1.07447,
+      "preview_url": "https://cdn.freesound.org/previews/277/277312_2017016-hq.mp3",
+      "downloads": 1102,
+      "page_url": "https://freesound.org/people/elliotlp/sounds/277312/",
+      "license_label": "Creative Commons 0",
+      "description": "Writing on paper with a pencil. Created and used for game jam entry: http://ludumdare.com/compo/ludum-dare-32/?action=preview&uid;=2881",
+      "rating": 4.9,
+      "rating_count": 21
+    },
+    {
+      "id": "fs:326961",
+      "title": "PEN SIGNATURE SIGNING 2.wav",
+      "author": "ListenTonyBoy",
+      "duration_seconds": 2.54008,
+      "preview_url": "https://cdn.freesound.org/previews/326/326961_5600514-hq.mp3",
+      "downloads": 2405,
+      "page_url": "https://freesound.org/people/ListenTonyBoy/sounds/326961/",
+      "license_label": "Creative Commons 0",
+      "description": "Simple signature using pen on stack of cardboard index cards. Recorded with Tascam DR - 05",
+      "rating": 4.7,
+      "rating_count": 29
+    },
+    {
+      "id": "fs:669920",
+      "title": "Sharpie Marker Cap Open and Shut",
+      "author": "el_boss",
+      "duration_seconds": 1.72989,
+      "preview_url": "https://cdn.freesound.org/previews/669/669920_9129912-hq.mp3",
+      "downloads": 215,
+      "page_url": "https://freesound.org/people/el_boss/sounds/669920/",
+      "license_label": "Creative Commons 0",
+      "description": "This is a short clip of a sharpie marker being opened and shut. Hopefully this is helpful for y'all's sounds.",
+      "rating": 5.0,
+      "rating_count": 3
+    },
+    {
+      "id": "fs:677856",
+      "title": "Game Saved Writing and Scribbling Sound",
+      "author": "el_boss",
+      "duration_seconds": 2.5658,
+      "preview_url": "https://cdn.freesound.org/previews/677/677856_9129912-hq.mp3",
+      "downloads": 602,
+      "page_url": "https://freesound.org/people/el_boss/sounds/677856/",
+      "license_label": "Creative Commons 0",
+      "description": "This is a scribbling sound I sampled to serve as my game saving \"scribbling\" noise when the player saves their progress.",
+      "rating": 4.5,
+      "rating_count": 13
+    },
+    {
+      "id": "fs:257518",
+      "title": "Scribble_short.wav",
+      "author": "waldram",
+      "duration_seconds": 1.26599,
+      "preview_url": "https://cdn.freesound.org/previews/257/257518_114036-hq.mp3",
+      "downloads": 2513,
+      "page_url": "https://freesound.org/people/waldram/sounds/257518/",
+      "license_label": "Creative Commons 0",
+      "description": "fast short scribbles on plastic surface. Recorded with Iphone 5. Noise reduced with Audacity.",
+      "rating": 4.6,
+      "rating_count": 29
+    }
+  ]
+}

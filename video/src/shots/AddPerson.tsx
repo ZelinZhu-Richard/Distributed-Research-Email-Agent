@@ -15,10 +15,10 @@ import { EASE, ramp } from '../lib/polish';
 import { C, SANS } from '../lib/tokens';
 
 const L = layout.add;
-const NAME = 'Iris Nakamura';
-const TYPE_START = 6;
+export const NAME = 'Iris Nakamura';
+export const TYPE_START = 6;
 const TYPE_END = TYPE_START + NAME.length * 3;
-const CLICK = 66;
+export const CLICK = 66;
 const SWAP = CLICK + 4;
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 

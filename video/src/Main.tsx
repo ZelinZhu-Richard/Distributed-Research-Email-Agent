@@ -1,6 +1,7 @@
 import { AbsoluteFill, Audio, Sequence, interpolate, staticFile } from 'remotion';
 import { MUSIC_TRIM_BEFORE } from './beat';
 import { Caption } from './lib/Caption';
+import { SFX } from './sfx';
 import { CAPTIONS, SHOTS, TITLE_CARDS, TOTAL, type ShotId } from './timeline';
 import { AddPerson } from './shots/AddPerson';
 import { BrandOpen } from './shots/BrandOpen';
@@ -48,12 +49,17 @@ export const Main: React.FC<{ bgm: boolean }> = ({ bgm }) => (
         <Caption text={c.text} duration={c.until - c.at} />
       </Sequence>
     ))}
+    {SFX.map((s, i) => (
+      <Sequence key={`sfx-${i}`} name={`sfx: ${s.label}`} from={s.from} durationInFrames={s.durationInFrames ?? 90}>
+        <Audio src={staticFile(s.src)} volume={s.volume} />
+      </Sequence>
+    ))}
     {bgm ? (
       <Audio
         src={staticFile('audio/bgm/house-vibez.mp3')}
         trimBefore={MUSIC_TRIM_BEFORE}
         volume={(f) =>
-          0.5 *
+          0.42 *
           interpolate(f, [0, 18], [0, 1], { extrapolateRight: 'clamp' }) *
           interpolate(f, [TOTAL - 36, TOTAL], [1, 0], { extrapolateLeft: 'clamp' })
         }

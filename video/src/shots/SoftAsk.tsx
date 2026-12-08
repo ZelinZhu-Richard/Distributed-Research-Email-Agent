@@ -14,14 +14,14 @@ import { EASE, ramp } from '../lib/polish';
 import { C, SERIF } from '../lib/tokens';
 
 const GREETING = 'Dear Professor Okafor,';
-const TEXT1 = 'Reply by Friday.';
-const TEXT2 = 'Would you be open to a chat?';
+export const TEXT1 = 'Reply by Friday.';
+export const TEXT2 = 'Would you be open to a chat?';
 const AFTER = 'I would completely understand if not.';
 
-const T1 = 6;
+export const T1 = 6;
 const PAUSE = T1 + (TEXT1.length - 1) * 2; // typed
-const DS = PAUSE + 16; // start deleting
-const RS = DS + Math.ceil(TEXT1.length * 1.5) + 3; // retype after a 3f beat
+export const DS = PAUSE + 16; // start deleting
+export const RS = DS + Math.ceil(TEXT1.length * 1.5) + 3; // retype after a 3f beat
 const TYPE2_END = RS + (TEXT2.length - 1) * 1.5;
 const CURSOR_OFF = TYPE2_END + 20;
 export const SOFT_ASK_LAST_CHANGE = Math.max(CURSOR_OFF, TYPE2_END + 18);

@@ -18,8 +18,8 @@ const L = layout.helen;
 const BOX = L.held;
 const FLAG = L.flag;
 const RADII = [4, 10, 6, 12]; // top-left, top-right, bottom-right, bottom-left
-const TRACE0 = 8, TRACE1 = 44;
-const UL0 = 64, UL1 = 82;
+export const TRACE0 = 8, TRACE1 = 44;
+export const UL0 = 64, UL1 = 82;
 const DARK = '#6e0f14';
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 

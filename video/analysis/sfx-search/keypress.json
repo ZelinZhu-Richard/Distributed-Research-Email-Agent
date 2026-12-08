@@ -1,0 +1,112 @@
+{
+  "provider": "freesound",
+  "query": "keyboard key press",
+  "license_policy": "cc0",
+  "ordering": "relevance; popularity is supporting evidence only",
+  "results": [
+    {
+      "id": "fs:537618",
+      "title": "Keyboard Press SFX.ogg",
+      "author": "Code_Redder",
+      "duration_seconds": 0.402154,
+      "preview_url": "https://cdn.freesound.org/previews/537/537618_2501496-hq.mp3",
+      "downloads": 472,
+      "page_url": "https://freesound.org/people/Code_Redder/sounds/537618/",
+      "license_label": "Creative Commons 0",
+      "description": "A sound effect from pressing a key on the keyboard.",
+      "rating": 5.0,
+      "rating_count": 3
+    },
+    {
+      "id": "fs:421583",
+      "title": "qKey.wav",
+      "author": "UberBosser",
+      "duration_seconds": 0.160249,
+      "preview_url": "https://cdn.freesound.org/previews/421/421583_8368754-hq.mp3",
+      "downloads": 1053,
+      "page_url": "https://freesound.org/people/UberBosser/sounds/421583/",
+      "license_label": "Creative Commons 0",
+      "description": "Pressing my \"q\" key on my mechanical keyboard with blue switches. Recorded with my phone.",
+      "rating": 4.8,
+      "rating_count": 15
+    },
+    {
+      "id": "fs:119134",
+      "title": "Keyboard Key.wav",
+      "author": "esperri",
+      "duration_seconds": 0.565771,
+      "preview_url": "https://cdn.freesound.org/previews/119/119134_1990695-hq.mp3",
+      "downloads": 682,
+      "page_url": "https://freesound.org/people/esperri/sounds/119134/",
+      "license_label": "Creative Commons 0",
+      "description": "Hitting one key on a keyboard",
+      "rating": 3.5,
+      "rating_count": 10
+    },
+    {
+      "id": "fs:878241",
+      "title": "UI Keyboard Key Click",
+      "author": "Qvantor",
+      "duration_seconds": 0.185,
+      "preview_url": "https://cdn.freesound.org/previews/878/878241_19512113-hq.mp3",
+      "downloads": 91,
+      "page_url": "https://freesound.org/people/Qvantor/sounds/878241/",
+      "license_label": "Creative Commons 0",
+      "description": "One key of a mechanical keyboard: the click of its switch and its bottom-out, for typing, input fields and text. Open its preset in Chisper, a free browser synth, and tweak it to your needs: https://chisper.qvantor.org/?preset=df656bf6-f376-4537-9c7e-20cb3874b97f",
+      "rating": null,
+      "rating_count": null
+    },
+    {
+      "id": "fs:867745",
+      "title": "Keyboard Key",
+      "author": "cb9382",
+      "duration_seconds": 0.783333,
+      "preview_url": "https://cdn.freesound.org/previews/867/867745_19181807-hq.mp3",
+      "downloads": 59,
+      "page_url": "https://freesound.org/people/cb9382/sounds/867745/",
+      "license_label": "Creative Commons 0",
+      "description": "Keyboard Space Bar Key",
+      "rating": null,
+      "rating_count": null
+    },
+    {
+      "id": "fs:194799",
+      "title": "keyboard5.wav",
+      "author": "jim-ph",
+      "duration_seconds": 0.4,
+      "preview_url": "https://cdn.freesound.org/previews/194/194799_670763-hq.mp3",
+      "downloads": 3976,
+      "page_url": "https://freesound.org/people/jim-ph/sounds/194799/",
+      "license_label": "Creative Commons 0",
+      "description": "A keystroke of a 1986 DOS mechanical keyboard. 44.1K/16 mono. Recorded with mbox pro / high quality condenser microphone.",
+      "rating": 4.7,
+      "rating_count": 31
+    },
+    {
+      "id": "fs:654414",
+      "title": "spacebar.wav",
+      "author": "Krokulator",
+      "duration_seconds": 0.127143,
+      "preview_url": "https://cdn.freesound.org/previews/654/654414_13579627-hq.mp3",
+      "downloads": 72,
+      "page_url": "https://freesound.org/people/Krokulator/sounds/654414/",
+      "license_label": "Creative Commons 0",
+      "description": "Pressing the spacebar key.",
+      "rating": null,
+      "rating_count": null
+    },
+    {
+      "id": "fs:181005",
+      "title": "ä key",
+      "author": "uEffects",
+      "duration_seconds": 0.167188,
+      "preview_url": "https://cdn.freesound.org/previews/181/181005_2901073-hq.mp3",
+      "downloads": 521,
+      "page_url": "https://freesound.org/people/uEffects/sounds/181005/",
+      "license_label": "Creative Commons 0",
+      "description": "I recorded these sounds for a video trailer.",
+      "rating": 4.5,
+      "rating_count": 8
+    }
+  ]
+}

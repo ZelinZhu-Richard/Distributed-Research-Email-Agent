@@ -1,0 +1,47 @@
+{
+  "provider": "freesound",
+  "query": "pencil line",
+  "license_policy": "cc0",
+  "ordering": "relevance; popularity is supporting evidence only",
+  "results": [
+    {
+      "id": "fs:524004",
+      "title": "Draw.wav",
+      "author": "BitzHawk",
+      "duration_seconds": 1.93887,
+      "preview_url": "https://cdn.freesound.org/previews/524/524004_3703780-hq.mp3",
+      "downloads": 1913,
+      "page_url": "https://freesound.org/people/BitzHawk/sounds/524004/",
+      "license_label": "Creative Commons 0",
+      "description": "quick drawing sound effect",
+      "rating": 4.4,
+      "rating_count": 11
+    },
+    {
+      "id": "fs:683424",
+      "title": "Pencil_Draw_Line_1.wav",
+      "author": "SholeColtis",
+      "duration_seconds": 0.5005,
+      "preview_url": "https://cdn.freesound.org/previews/683/683424_14670263-hq.mp3",
+      "downloads": 219,
+      "page_url": "https://freesound.org/people/SholeColtis/sounds/683424/",
+      "license_label": "Creative Commons 0",
+      "description": "Quick line shooting across a paper",
+      "rating": 4.9,
+      "rating_count": 7
+    },
+    {
+      "id": "fs:85702",
+      "title": "Pencil_lines.aif",
+      "author": "tmkappelt",
+      "duration_seconds": 2.08,
+      "preview_url": "https://cdn.freesound.org/previews/85/85702_1275446-hq.mp3",
+      "downloads": 13522,
+      "page_url": "https://freesound.org/people/tmkappelt/sounds/85702/",
+      "license_label": "Creative Commons 0",
+      "description": "pencil",
+      "rating": 4.5,
+      "rating_count": 73
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "provider": "freesound",
+  "query": "soft tick",
+  "license_policy": "cc0",
+  "ordering": "relevance; popularity is supporting evidence only",
+  "results": [
+    {
+      "id": "fs:528561",
+      "title": "Soft UI Button Click",
+      "author": "Jummit",
+      "duration_seconds": 0.238413,
+      "preview_url": "https://cdn.freesound.org/previews/528/528561_10360410-hq.mp3",
+      "downloads": 5027,
+      "page_url": "https://freesound.org/people/Jummit/sounds/528561/",
+      "license_label": "Creative Commons 0",
+      "description": "A soft sci fi button click. Can also be used as a hover sound. Made in Audacity.",
+      "rating": 4.8,
+      "rating_count": 84
+    }
+  ]
+}

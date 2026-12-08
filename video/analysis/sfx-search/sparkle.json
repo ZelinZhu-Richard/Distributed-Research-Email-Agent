@@ -1,0 +1,86 @@
+{
+  "provider": "freesound",
+  "query": "sparkle shimmer",
+  "license_policy": "cc0",
+  "ordering": "relevance; popularity is supporting evidence only",
+  "results": [
+    {
+      "id": "fs:880771",
+      "title": "Sparkle Burst",
+      "author": "Qvantor",
+      "duration_seconds": 2.59729,
+      "preview_url": "https://cdn.freesound.org/previews/880/880771_19512113-hq.mp3",
+      "downloads": 284,
+      "page_url": "https://freesound.org/people/Qvantor/sounds/880771/",
+      "license_label": "Creative Commons 0",
+      "description": "Sparkle burst: a burst of air and a scatter of tiny bells exploding outward, with a long bright echo. For magic explosions, confetti, firework sparks and pickups. Open its preset in Chisper, a free browser synth, play it and tweak it to your needs: https://chisper.qvantor.org/?preset=fa6559cd-3883-4359-b1d5-f8fb7f883b8b",
+      "rating": 4.7,
+      "rating_count": 7
+    },
+    {
+      "id": "fs:714565",
+      "title": "Fashion Shimmer - Luxury Runway Percussion Stinger",
+      "author": "LilMati",
+      "duration_seconds": 2.7,
+      "preview_url": "https://cdn.freesound.org/previews/714/714565_6142149-hq.mp3",
+      "downloads": 332,
+      "page_url": "https://freesound.org/people/LilMati/sounds/714565/",
+      "license_label": "Creative Commons 0",
+      "description": "Fashion Shimmer - Luxury Runway Percussion Stinger Made with Drumart SLD VST by Electronik Sound Lab. A short luxury fashion percussion stinger with chic shimmer, polished runway energy and clean glamorous motion. Made for fashion edits, beauty clips, model entrances, luxury scenes, game transitions, stylish intros, product shots, brand videos and quick cinematic cuts. Created with permission to publish.",
+      "rating": 4.3,
+      "rating_count": 11
+    },
+    {
+      "id": "fs:878595",
+      "title": "Level Up Bells",
+      "author": "Qvantor",
+      "duration_seconds": 2.00229,
+      "preview_url": "https://cdn.freesound.org/previews/878/878595_19512113-hq.mp3",
+      "downloads": 32,
+      "page_url": "https://freesound.org/people/Qvantor/sounds/878595/",
+      "license_label": "Creative Commons 0",
+      "description": "Level up: a fast rising arpeggio of bright bells landing on a shimmering chord, with echo. For level ups, achievements and rewards. Open its preset in Chisper, a free browser synth, play it and tweak it to your needs: https://chisper.qvantor.org/?preset=520a9dc4-7eb3-4b6a-9293-1bd0095d4152",
+      "rating": null,
+      "rating_count": null
+    },
+    {
+      "id": "fs:878247",
+      "title": "UI Hover Glass Ping",
+      "author": "Qvantor",
+      "duration_seconds": 0.404646,
+      "preview_url": "https://cdn.freesound.org/previews/878/878247_19512113-hq.mp3",
+      "downloads": 107,
+      "page_url": "https://freesound.org/people/Qvantor/sounds/878247/",
+      "license_label": "Creative Commons 0",
+      "description": "Tiny high glass ping, for hovers, sparkles and selection highlights. Open its preset in Chisper, a free browser synth, and tweak it to your needs: https://chisper.qvantor.org/?preset=d2a6297b-14de-469e-bacd-dc7cc7944579",
+      "rating": null,
+      "rating_count": null
+    },
+    {
+      "id": "fs:879797",
+      "title": "Shine Chime",
+      "author": "Qvantor",
+      "duration_seconds": 2.36729,
+      "preview_url": "https://cdn.freesound.org/previews/879/879797_19512113-hq.mp3",
+      "downloads": 492,
+      "page_url": "https://freesound.org/people/Qvantor/sounds/879797/",
+      "license_label": "Creative Commons 0",
+      "description": "Shine: a fast glittering run of high chimes sweeping up, with bright echoes. For shine, sparkle, highlights, reveals and magic. Open its preset in Chisper, a free browser synth, play it and tweak it to your needs: https://chisper.qvantor.org/?preset=121e2961-d1f6-42fb-bea2-600db6d2317a",
+      "rating": 5.0,
+      "rating_count": 14
+    },
+    {
+      "id": "fs:879256",
+      "title": "Woosh_Anime 5",
+      "author": "CAT-FOX_ALEX",
+      "duration_seconds": 1.39286,
+      "preview_url": "https://cdn.freesound.org/previews/879/879256_17675683-hq.mp3",
+      "downloads": 20,
+      "page_url": "https://freesound.org/people/CAT-FOX_ALEX/sounds/879256/",
+      "license_label": "Creative Commons 0",
+      "description": "I used spilter to extract the stems and re-layer them all: https://freesound.org/people/CAT-FOX_ALEX/sounds/879255/? Processed with OTT, Fruity Reeverb 2, ZL EQ.",
+      "rating": null,
+      "rating_count": null
+    }
+  ]
+}

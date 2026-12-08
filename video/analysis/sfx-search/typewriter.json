@@ -1,0 +1,112 @@
+{
+  "provider": "freesound",
+  "query": "mechanical keyboard typing",
+  "license_policy": "cc0",
+  "ordering": "relevance; popularity is supporting evidence only",
+  "results": [
+    {
+      "id": "fs:423648",
+      "title": "Mechanical Keyboard",
+      "author": "D.S.G.",
+      "duration_seconds": 2.46506,
+      "preview_url": "https://cdn.freesound.org/previews/423/423648_3624044-hq.mp3",
+      "downloads": 1627,
+      "page_url": "https://freesound.org/people/D.S.G./sounds/423648/",
+      "license_label": "Creative Commons 0",
+      "description": "Typing on a mechanical keyboard",
+      "rating": 4.5,
+      "rating_count": 20
+    },
+    {
+      "id": "fs:766639",
+      "title": "Keyboard_Tactile_8",
+      "author": "StavSounds",
+      "duration_seconds": 0.218118,
+      "preview_url": "https://cdn.freesound.org/previews/766/766639_7862587-hq.mp3",
+      "downloads": 597,
+      "page_url": "https://freesound.org/people/StavSounds/sounds/766639/",
+      "license_label": "Creative Commons 0",
+      "description": "A single key press on a tactile mechanical keyboard.",
+      "rating": 4.5,
+      "rating_count": 13
+    },
+    {
+      "id": "fs:378085",
+      "title": "mechanical key hard.wav",
+      "author": "bigmonmulgrew",
+      "duration_seconds": 0.307914,
+      "preview_url": "https://cdn.freesound.org/previews/378/378085_6260145-hq.mp3",
+      "downloads": 1258,
+      "page_url": "https://freesound.org/people/bigmonmulgrew/sounds/378085/",
+      "license_label": "Creative Commons 0",
+      "description": "A hard Press on a mechanical Keyboard. A single keystroke pressed.",
+      "rating": 4.8,
+      "rating_count": 15
+    },
+    {
+      "id": "fs:878241",
+      "title": "UI Keyboard Key Click",
+      "author": "Qvantor",
+      "duration_seconds": 0.185,
+      "preview_url": "https://cdn.freesound.org/previews/878/878241_19512113-hq.mp3",
+      "downloads": 91,
+      "page_url": "https://freesound.org/people/Qvantor/sounds/878241/",
+      "license_label": "Creative Commons 0",
+      "description": "One key of a mechanical keyboard: the click of its switch and its bottom-out, for typing, input fields and text. Open its preset in Chisper, a free browser synth, and tweak it to your needs: https://chisper.qvantor.org/?preset=df656bf6-f376-4537-9c7e-20cb3874b97f",
+      "rating": null,
+      "rating_count": null
+    },
+    {
+      "id": "fs:517762",
+      "title": "Keyboard Typing",
+      "author": "danlucaz",
+      "duration_seconds": 5.3412,
+      "preview_url": "https://cdn.freesound.org/previews/517/517762_9996727-hq.mp3",
+      "downloads": 304,
+      "page_url": "https://freesound.org/people/danlucaz/sounds/517762/",
+      "license_label": "Creative Commons 0",
+      "description": "Typing on a keyboard. You can use my sounds freely. It would be great if you credit me. Leave a comment and tell me for which project you used it. Daniel Lucas, danlucaz. 2020.",
+      "rating": 4.2,
+      "rating_count": 5
+    },
+    {
+      "id": "fs:627647",
+      "title": "Enter Key Press Mechanical Keyboard",
+      "author": "alpinemesh",
+      "duration_seconds": 0.18275,
+      "preview_url": "https://cdn.freesound.org/previews/627/627647_13684433-hq.mp3",
+      "downloads": 969,
+      "page_url": "https://freesound.org/people/alpinemesh/sounds/627647/",
+      "license_label": "Creative Commons 0",
+      "description": "A clean sound of Enter key press on a mechanical keyboard Corsair Gaming K70 RGB.",
+      "rating": 4.7,
+      "rating_count": 25
+    },
+    {
+      "id": "fs:789630",
+      "title": "Keychron k10 space_bar",
+      "author": "Sadiquecat",
+      "duration_seconds": 0.362656,
+      "preview_url": "https://cdn.freesound.org/previews/789/789630_5287430-hq.mp3",
+      "downloads": 89,
+      "page_url": "https://freesound.org/people/Sadiquecat/sounds/789630/",
+      "license_label": "Creative Commons 0",
+      "description": "Subject : Hitting space bar on a Keychron K10 Mechanical Keyboard with linear switches. Date YMD : 2025 02 22 (Saturday) Location : Montpelier, France indoors Hardware : Zoom H2n XY mode. Weather : Processing : Trimmed and Normalized in Audacity. Notes : Tips : Attribution is greatly appreciated but not required. Recommendation : X sound by Sadiquecat on Freesound.org in CC0 licence. Hope you enjoy :) PS: Id love to hear how you use this sound, feel free to link your creations or share how/why you listen to this :)",
+      "rating": null,
+      "rating_count": null
+    },
+    {
+      "id": "fs:677658",
+      "title": "Fast Typying.mp3",
+      "author": "zekybomb",
+      "duration_seconds": 4.569,
+      "preview_url": "https://cdn.freesound.org/previews/677/677658_14511172-hq.mp3",
+      "downloads": 184,
+      "page_url": "https://freesound.org/people/zekybomb/sounds/677658/",
+      "license_label": "Creative Commons 0",
+      "description": "mashing on a keyboard to give the impression of typing quickly. Recorded a LG G910 gaming keyboard",
+      "rating": 5.0,
+      "rating_count": 5
+    }
+  ]
+}

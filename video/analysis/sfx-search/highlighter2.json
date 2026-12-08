@@ -1,0 +1,112 @@
+{
+  "provider": "freesound",
+  "query": "highlighter",
+  "license_policy": "cc0",
+  "ordering": "relevance; popularity is supporting evidence only",
+  "results": [
+    {
+      "id": "fs:496901",
+      "title": "20191212_game_or_menu_highlight_sound.ogg",
+      "author": "DanielCraig909",
+      "duration_seconds": 0.2322,
+      "preview_url": "https://cdn.freesound.org/previews/496/496901_10795291-hq.mp3",
+      "downloads": 544,
+      "page_url": "https://freesound.org/people/DanielCraig909/sounds/496901/",
+      "license_label": "Creative Commons 0",
+      "description": "Sound for game menu or regular menu highlight sound",
+      "rating": 4.7,
+      "rating_count": 7
+    },
+    {
+      "id": "fs:28322",
+      "title": "JCHC Loop 061.wav",
+      "author": "davepape",
+      "duration_seconds": 0.937506,
+      "preview_url": "https://cdn.freesound.org/previews/28/28322_20056-hq.mp3",
+      "downloads": 1283,
+      "page_url": "https://freesound.org/people/davepape/sounds/28322/",
+      "license_label": "Creative Commons 0",
+      "description": "Here are some highlights from a collection of loops which I made using a home-built Reaktor ensemble. They&#x27;re all based on a little FM synth instrument, whose parameters are modulated by a bank of 16 sequencers. They sound like John Chowning humping a cheap calculator. Hope you like them.",
+      "rating": 3.8,
+      "rating_count": 15
+    },
+    {
+      "id": "fs:528492",
+      "title": "crash 1960.wav",
+      "author": "Logicogonist",
+      "duration_seconds": 2.52921,
+      "preview_url": "https://cdn.freesound.org/previews/528/528492_3797507-hq.mp3",
+      "downloads": 118,
+      "page_url": "https://freesound.org/people/Logicogonist/sounds/528492/",
+      "license_label": "Creative Commons 0",
+      "description": "This recording is for people who hate the highlighted high frequencies. An old Sabian AAX Medium recorded with a RØDE M5 mic. I the created two copies of the original recording: 1. On the first file I applied low pass at 2 kHz and hard compression at -24 dB without makeup gain. 2. On the second file I applied high pass at 2 kHz and hard compression at -24 dB without makeup gain. Then I lowered -2 dB all the spectrum except for the band from 3.5 kHz to 9.1 kHz and I applied hard compression at -24 dB without makeup gain. I merged the two files. The envelope was very flat due to the compression and thus I reshaped it on WaveLab (Process &gt; Level envelope... or press the &quot;V&quot; keyboard button; draw a natural fade out in steps [non-linear]). The result is a warm crash for people who don&#x27;t want them loud.",
+      "rating": 2.0,
+      "rating_count": 4
+    },
+    {
+      "id": "fs:209906",
+      "title": "kick 4.wav",
+      "author": "Logicogonist",
+      "duration_seconds": 0.975782,
+      "preview_url": "https://cdn.freesound.org/previews/209/209906_3797507-hq.mp3",
+      "downloads": 1356,
+      "page_url": "https://freesound.org/people/Logicogonist/sounds/209906/",
+      "license_label": "Creative Commons 0",
+      "description": "kick, kicks, drum, drums, drum kit, drum-kit, drumkit, percussion, tama, dw, ludwig, yamaha, sample, blastbeat, beat, blast-beat, hard, bass I PREFER THIS ONE - A KICK THAT HIGHLIGHTS THE BASS LINE! it sounds better if you have a bass line!",
+      "rating": 3.7,
+      "rating_count": 7
+    },
+    {
+      "id": "fs:565946",
+      "title": "tweettweet.wav",
+      "author": "f.anthony_shepherd",
+      "duration_seconds": 0.75,
+      "preview_url": "https://cdn.freesound.org/previews/565/565946_12676589-hq.mp3",
+      "downloads": 251,
+      "page_url": "https://freesound.org/people/f.anthony_shepherd/sounds/565946/",
+      "license_label": "Creative Commons 0",
+      "description": "This is a natural bird chirp pulled from a longer recording. We used the bird songs in conjunction with a music box to create a lullaby dream scenario for a crow at bedtime. I will post a longer version of the bird calls. These recordings were made at 3am in New Orleans. Even the birds are up late. This was created for Get Up Pierrot Season 2 and I also use it for Twitter notifications. Welcome to &quot;Get Up, Pierrot&quot; This is a &quot;choose your own adventure&quot; style animated series. Viewer participation is through IG polls. Simply watch the IG story, vote on the poll, and wait for the next animation to see the outcome. You&#x27;ll want to turn on post notifications because you&#x27;ll only have 24 hours from the release of each animation in which to vote. Once voting is closed check IG highlights for poll results. https://www.instagram.com/getuppierrot",
+      "rating": 4.2,
+      "rating_count": 6
+    },
+    {
+      "id": "fs:159698",
+      "title": "Scroll Step Hover Sound for User interface",
+      "author": "qubodup",
+      "duration_seconds": 0.25,
+      "preview_url": "https://cdn.freesound.org/previews/159/159698_71257-hq.mp3",
+      "downloads": 2492,
+      "page_url": "https://freesound.org/people/qubodup/sounds/159698/",
+      "license_label": "Creative Commons 0",
+      "description": "Just another sound of moving the piece of a binder clip, noise removed, normalized (-20) in Audacity.. Should sound like a scrolling sound that you hear when hovering over many different options that get highlighted on mouse over.",
+      "rating": 4.6,
+      "rating_count": 31
+    },
+    {
+      "id": "fs:139507",
+      "title": "Drum Hit 3.wav",
+      "author": "robertmcdonald",
+      "duration_seconds": 2.0,
+      "preview_url": "https://cdn.freesound.org/previews/139/139507_2481923-hq.mp3",
+      "downloads": 2939,
+      "page_url": "https://freesound.org/people/robertmcdonald/sounds/139507/",
+      "license_label": "Creative Commons 0",
+      "description": "This big drum hit is stereo and perfect for any kind of music or sound effect to highlight an emphatic point of your project.",
+      "rating": 4.7,
+      "rating_count": 27
+    },
+    {
+      "id": "fs:139506",
+      "title": "Drum Hit 2.wav",
+      "author": "robertmcdonald",
+      "duration_seconds": 2.0,
+      "preview_url": "https://cdn.freesound.org/previews/139/139506_2481923-hq.mp3",
+      "downloads": 2261,
+      "page_url": "https://freesound.org/people/robertmcdonald/sounds/139506/",
+      "license_label": "Creative Commons 0",
+      "description": "This big drum hit is stereo and perfect for any kind of music or sound effect to highlight an emphatic point of your project.",
+      "rating": 4.8,
+      "rating_count": 20
+    }
+  ]
+}

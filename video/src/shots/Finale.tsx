@@ -33,7 +33,7 @@ const WORD = 'Outreach desk';
 type El = { key: string; src: string; w: number; h: number; cx: number; cy: number; scale: number; rot: number; dx: number; dy: number; land: number; card?: boolean; radius: number };
 const lay = layout;
 // Two bands around the wordmark (which keeps y 400–720 to itself): four above, three below.
-const ELS: El[] = [
+export const ELS: El[] = [
   { key: 'route', src: 'run-route.png', w: lay.run.route.w, h: lay.run.route.h, cx: 960, cy: 92, scale: 0.56, rot: 0, dx: 0, dy: -240, land: local(78), radius: 10 },
   { key: 'pill', src: 'run-pill.png', w: lay.run.pill.w, h: lay.run.pill.h, cx: 800, cy: 236, scale: 0.92, rot: 1.5, dx: 0, dy: -300, land: local(78) + 7, radius: 22 },
   { key: 'row', src: 'maya-row.png', w: lay.maya.row.w, h: lay.maya.row.h, cx: 300, cy: 262, scale: 1.0, rot: -4, dx: -480, dy: 0, land: local(79), radius: 0 },

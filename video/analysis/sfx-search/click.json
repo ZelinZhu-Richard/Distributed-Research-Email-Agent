@@ -1,0 +1,112 @@
+{
+  "provider": "freesound",
+  "query": "mouse click",
+  "license_policy": "cc0",
+  "ordering": "relevance; popularity is supporting evidence only",
+  "results": [
+    {
+      "id": "fs:687107",
+      "title": "Mouse 2 Button Fast Click",
+      "author": "aphom000",
+      "duration_seconds": 0.240907,
+      "preview_url": "https://cdn.freesound.org/previews/687/687107_11545182-hq.mp3",
+      "downloads": 3214,
+      "page_url": "https://freesound.org/people/aphom000/sounds/687107/",
+      "license_label": "Creative Commons 0",
+      "description": "Audio of a mouse's right button being clicked quickly.",
+      "rating": 4.8,
+      "rating_count": 64
+    },
+    {
+      "id": "fs:534104",
+      "title": "mouse-click-double-00.flac",
+      "author": "pbimal",
+      "duration_seconds": 0.470295,
+      "preview_url": "https://cdn.freesound.org/previews/534/534104_11830391-hq.mp3",
+      "downloads": 8014,
+      "page_url": "https://freesound.org/people/pbimal/sounds/534104/",
+      "license_label": "Creative Commons 0",
+      "description": "Double click mouse button.",
+      "rating": 4.7,
+      "rating_count": 114
+    },
+    {
+      "id": "fs:328670",
+      "title": "Mouse Click",
+      "author": "Moonrise_Mystery",
+      "duration_seconds": 0.419025,
+      "preview_url": "https://cdn.freesound.org/previews/328/328670_5449831-hq.mp3",
+      "downloads": 260,
+      "page_url": "https://freesound.org/people/Moonrise_Mystery/sounds/328670/",
+      "license_label": "Creative Commons 0",
+      "description": "I recorded me clicking a computer mouse with QuickTime Player, a computer app.",
+      "rating": null,
+      "rating_count": null
+    },
+    {
+      "id": "fs:634112",
+      "title": "dh mouse click.wav",
+      "author": "MinecraftM153",
+      "duration_seconds": 0.311474,
+      "preview_url": "https://cdn.freesound.org/previews/634/634112_6839300-hq.mp3",
+      "downloads": 113,
+      "page_url": "https://freesound.org/people/MinecraftM153/sounds/634112/",
+      "license_label": "Creative Commons 0",
+      "description": "I clicked my mouse button against my microphone. (My mouse is an Apple Magic Mouse 2) You don&#x27;t have to credit me, but I&#x27;d appreciate it if you did. You can simply mention my name among your sound credits, like so: Some sounds by MinecraftM153 / dhunHERO [SOUND NAME] by MinecraftM153 / dhunHERO",
+      "rating": null,
+      "rating_count": null
+    },
+    {
+      "id": "fs:746167",
+      "title": "Mouse Click",
+      "author": "100blacktak",
+      "duration_seconds": 0.341417,
+      "preview_url": "https://cdn.freesound.org/previews/746/746167_16172722-hq.mp3",
+      "downloads": 99,
+      "page_url": "https://freesound.org/people/100blacktak/sounds/746167/",
+      "license_label": "Creative Commons 0",
+      "description": "Mouse click, perfect for clicker games",
+      "rating": null,
+      "rating_count": null
+    },
+    {
+      "id": "fs:596878",
+      "title": "AA Foley Mouse Click Derecho.wav",
+      "author": "Pepe827",
+      "duration_seconds": 0.326854,
+      "preview_url": "https://cdn.freesound.org/previews/596/596878_10068370-hq.mp3",
+      "downloads": 137,
+      "page_url": "https://freesound.org/people/Pepe827/sounds/596878/",
+      "license_label": "Creative Commons 0",
+      "description": "click derecho de raton / mouse ricght click",
+      "rating": 5.0,
+      "rating_count": 4
+    },
+    {
+      "id": "fs:119139",
+      "title": "Mouse Clicking.wav",
+      "author": "esperri",
+      "duration_seconds": 0.828937,
+      "preview_url": "https://cdn.freesound.org/previews/119/119139_1990695-hq.mp3",
+      "downloads": 291,
+      "page_url": "https://freesound.org/people/esperri/sounds/119139/",
+      "license_label": "Creative Commons 0",
+      "description": "Clicking of a keyboard mouse",
+      "rating": 1.0,
+      "rating_count": 10
+    },
+    {
+      "id": "fs:860688",
+      "title": "Mouse click",
+      "author": "OwenMellor",
+      "duration_seconds": 0.612979,
+      "preview_url": "https://cdn.freesound.org/previews/860/860688_19012800-hq.mp3",
+      "downloads": 24,
+      "page_url": "https://freesound.org/people/OwenMellor/sounds/860688/",
+      "license_label": "Creative Commons 0",
+      "description": "A mouse click",
+      "rating": null,
+      "rating_count": null
+    }
+  ]
+}
