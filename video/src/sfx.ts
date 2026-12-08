@@ -14,8 +14,8 @@ import { popFrame, STOP_AT, TRAVEL_END } from './shots/RouteRun';
 import { DS, RS, T1, TEXT1, TEXT2 } from './shots/SoftAsk';
 import { SHOTS } from './timeline';
 
-/** Measured after rendering (§4.6, §5b); see DESIGN.md. Frames. */
-export const OUTPUT_AUDIO_OFFSET_F = 0;
+/** Measured after rendering (§4.6): AAC priming, 2048 samples at 48 kHz (see beat.ts). Frames. */
+export const OUTPUT_AUDIO_OFFSET_F = (2048 / 48000) * 30;
 
 const PEAK_F: Record<string, number> = Object.fromEntries(
   manifest.assets.map((a) => [a.file, a.analysis.energy_peak_seconds * 30]),
@@ -68,7 +68,7 @@ export const SFX: Sfx[] = [
 
   // 7 Fact-check: pencil trace and underline
   // A continuous texture, not a hit: it starts with the trace and lasts as long (38f).
-  { from: check.from + TRACE0, src: 'audio/sfx/fs-85702.mp3', volume: 0.5, durationInFrames: 38, label: 'red pencil traces the held-back box' },
+  { from: check.from + TRACE0 - Math.round(OUTPUT_AUDIO_OFFSET_F), src: 'audio/sfx/fs-85702.mp3', volume: 0.5, durationInFrames: 38, label: 'red pencil traces the held-back box' },
   at(check.from + UL0 + 8, 'fs-683424.mp3', 0.42, 'pencil underlines "2019"'),
 
   // 8 Asks softly: type, hesitate, delete (deeper key), retype
@@ -79,11 +79,11 @@ export const SFX: Sfx[] = [
   // 10 Checked, then saved
   at(saved.from + 10, 'fs-648387.mp3', 0.26, 'check rows begin to fall into place'),
   at(saved.from + MOVE + 4, 'fs-816261.mp3', 0.3, 'whoosh: camera rises to the letter'),
-  at(saved.from + STAMP + 4, 'fs-470710.mp3', 0.6, 'rubber stamp: DRAFT postmark'),
+  at(saved.from + STAMP + 4, 'fs-470710.mp3', 0.55, 'rubber stamp: DRAFT postmark'),
 
   // 11 Finale: fly-ins, then riser → impact → sparkle around the drop
   ...ELS.map((el, k) => at(finale.from + el.land - 4, k % 2 ? 'fs-389590.mp3' : 'fs-372899.mp3', 0.26 - k * 0.02, `swoosh: ${el.key} flies in`)),
   at(beatF(DROP_BEAT), 'fs-859482.mp3', 0.45, 'riser peaks on the drop', 80),
-  at(beatF(DROP_BEAT), 'fs-755057.mp3', 0.62, 'impact: logo presses in on the drop'),
+  at(beatF(DROP_BEAT), 'fs-755057.mp3', 0.55, 'impact: logo presses in on the drop'),
   at(beatF(DROP_BEAT) + 26, 'fs-879797.mp3', 0.3, 'sparkle: the rule draws out'),
 ];

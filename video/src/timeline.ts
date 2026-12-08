@@ -1,9 +1,11 @@
 // The single source of truth for timing (pipeline stage 5, workbench §3). Every bound is a beat.
 import { beatF, END_BEAT } from './beat';
 
+// The film starts at frame 0 even though beat 0 is heard ~1f later (output offset).
+const startOf = (beat: number) => (beat === 0 ? 0 : beatF(beat));
 const shot = (fromBeat: number, toBeat: number) => ({
-  from: beatF(fromBeat),
-  duration: beatF(toBeat) - beatF(fromBeat),
+  from: startOf(fromBeat),
+  duration: beatF(toBeat) - startOf(fromBeat),
   fromBeat,
   toBeat,
 });

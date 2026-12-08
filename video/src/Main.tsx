@@ -1,5 +1,5 @@
 import { AbsoluteFill, Audio, Sequence, interpolate, staticFile } from 'remotion';
-import { MUSIC_TRIM_BEFORE } from './beat';
+import { BGM_FILE, BGM_VOLUME } from './beat';
 import { Caption } from './lib/Caption';
 import { SFX } from './sfx';
 import { CAPTIONS, SHOTS, TITLE_CARDS, TOTAL, type ShotId } from './timeline';
@@ -56,10 +56,9 @@ export const Main: React.FC<{ bgm: boolean }> = ({ bgm }) => (
     ))}
     {bgm ? (
       <Audio
-        src={staticFile('audio/bgm/house-vibez.mp3')}
-        trimBefore={MUSIC_TRIM_BEFORE}
+        src={staticFile(BGM_FILE)}
         volume={(f) =>
-          0.42 *
+          BGM_VOLUME *
           interpolate(f, [0, 18], [0, 1], { extrapolateRight: 'clamp' }) *
           interpolate(f, [TOTAL - 36, TOTAL], [1, 0], { extrapolateLeft: 'clamp' })
         }
