@@ -1,94 +1,64 @@
-"""Centralized configuration via pydantic-settings.
-
-All tunables are driven by environment variables with sensible defaults
-for local development. Production deployments override via env or .env file.
-"""
+"""Settings, read from RA_* environment variables or .env."""
 
 from __future__ import annotations
 
-from pydantic import Field, PostgresDsn
+from pathlib import Path
+from typing import Literal
+
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+Mode = Literal["preview", "draft", "auto"]
 
 
 class Settings(BaseSettings):
-    """Application-wide settings loaded from environment variables."""
+    model_config = SettingsConfigDict(env_prefix="RA_", env_file=".env", extra="ignore")
 
-    model_config = SettingsConfigDict(
-        env_prefix="RA_",
-        env_file=".env",
-        env_file_encoding="utf-8",
-        case_sensitive=False,
-    )
+    profile_path: Path = Path("profile.yaml")
+    playbook_dir: Path = Path("playbooks")
+    log_level: str = "WARNING"
 
-    # ── Database ──────────────────────────────────────────────────────────
-    db_host: str = Field(default="localhost", description="PostgreSQL host")
-    db_port: int = Field(default=5432, description="PostgreSQL port")
-    db_user: str = Field(default="research_agent", description="PostgreSQL user")
-    db_password: str = Field(default="local_dev_only_changeme", description="PostgreSQL password")
-    db_name: str = Field(default="research_agent", description="PostgreSQL database name")
-    db_pool_min: int = Field(default=5, ge=1, description="Minimum pool connections")
-    db_pool_max: int = Field(default=20, ge=1, description="Maximum pool connections")
+    # Database
+    db_host: str = "localhost"
+    db_port: int = 5432
+    db_user: str = "research_agent"
+    db_password: SecretStr = SecretStr("local_dev_only_changeme")
+    db_name: str = "research_agent"
+    db_pool_max: int = Field(default=10, ge=2)
 
-    # ── Scraper ───────────────────────────────────────────────────────────
-    scraper_max_concurrency: int = Field(
-        default=10, ge=1, description="Max simultaneous HTTP requests across all domains"
-    )
-    scraper_request_timeout_s: int = Field(default=30, ge=1, description="Per-request timeout in seconds")
-    scraper_user_agent: str = Field(
-        default="ResearchAgentBot/1.0 (academic-outreach; +https://github.com/example)",
-        description="User-Agent header sent with every request",
-    )
+    # Claude
+    anthropic_api_key: SecretStr = SecretStr("")
+    model_fast: str = "claude-haiku-5-5"
+    model_smart: str = "claude-sonnet-5-5"
+    max_llm_calls_per_run: int = Field(default=150, ge=1)
 
-    # ── Rate Limiter (Token Bucket) ───────────────────────────────────────
-    rate_limit_tokens_per_second: float = Field(
-        default=2.0, gt=0, description="Tokens added to the bucket per second per domain"
-    )
-    rate_limit_bucket_capacity: int = Field(
-        default=5, ge=1, description="Maximum burst capacity of the token bucket per domain"
-    )
+    # Web
+    openalex_api_key: SecretStr = SecretStr("")
+    user_agent: str = "ResearchOutreachBot/2.0"
+    request_timeout_s: float = 30
+    requests_per_second_per_site: float = Field(default=1.0, gt=0)
+    max_directory_pages: int = Field(default=5, ge=1)
+    # While False, pages on your own machine or network are refused, and HTTP(S)_PROXY is
+    # ignored, because a proxy connects to addresses the agent can't check. Tests set it True.
+    allow_private_hosts: bool = False
 
-    # ── Retry / Backoff ───────────────────────────────────────────────────
-    retry_max_attempts: int = Field(default=5, ge=1, description="Max retry attempts on transient failure")
-    retry_base_delay_s: float = Field(default=1.0, gt=0, description="Base delay for exponential backoff")
-    retry_max_delay_s: float = Field(default=60.0, gt=0, description="Ceiling for exponential backoff delay")
+    # Delivery
+    delivery_mode: Mode = "draft"
+    min_fit: int = Field(default=7, ge=1, le=10)
+    auto_min_fit: int = Field(default=8, ge=1, le=10)
+    max_per_day: int = Field(default=10, ge=1)
+    max_per_org: int = Field(default=2, ge=1)
+    org_window_days: int = Field(default=30, ge=1)
 
-    # ── LLM (Anthropic) ──────────────────────────────────────────────────
-    anthropic_api_key: str = Field(default="", description="Anthropic API key")
-    anthropic_model: str = Field(
-        default="claude-sonnet-4-6", description="Model ID for agent calls"
-    )
-    anthropic_max_tokens: int = Field(default=2048, ge=128, description="Max tokens per LLM response")
-    agent_max_concurrency: int = Field(default=5, ge=1, description="Max parallel LLM calls")
-    evaluator_score_threshold: int = Field(
-        default=8, ge=1, le=10, description="Minimum alignment score to trigger email drafting"
-    )
+    gmail_address: str = ""
+    gmail_app_password: SecretStr = SecretStr("")
+    imap_host: str = "imap.gmail.com"
+    smtp_host: str = "smtp.gmail.com"
+    smtp_port: int = 587
+    smtp_starttls: bool = True
 
-    # ── User Profile (for email drafting) ─────────────────────────────────
-    user_full_name: str = Field(default="", description="Your full name for outreach emails")
-    user_email: str = Field(default="", description="Your email address (From: header)")
-    user_university: str = Field(default="", description="Your university or institution")
-    user_department: str = Field(default="", description="Your department or program")
-    user_degree_level: str = Field(default="Undergraduate", description="e.g. Undergraduate, Masters, PhD")
-    user_research_interests: str = Field(
-        default="",
-        description="Comma-separated list of your research interests for alignment matching",
-    )
-
-    # ── SMTP ──────────────────────────────────────────────────────────────
-    smtp_host: str = Field(default="localhost", description="SMTP server hostname")
-    smtp_port: int = Field(default=587, description="SMTP server port")
-    smtp_user: str = Field(default="", description="SMTP auth username")
-    smtp_password: str = Field(default="", description="SMTP auth password")
-    smtp_use_tls: bool = Field(default=True, description="Use STARTTLS for SMTP")
-    smtp_dry_run: bool = Field(default=True, description="If True, log emails instead of sending")
-
-    # ── Logging ───────────────────────────────────────────────────────────
-    log_level: str = Field(default="INFO", description="Root log level")
-
-    @property
-    def dsn(self) -> str:
-        """Build a PostgreSQL DSN string from individual components."""
-        return f"postgresql://{self.db_user}:{self.db_password}@{self.db_host}:{self.db_port}/{self.db_name}"
-
-
-settings = Settings()
+    # Worker
+    concurrency: int = Field(default=4, ge=1)
+    max_attempts: int = Field(default=4, ge=1)
+    retry_base_s: float = Field(default=5.0, ge=0)
+    lease_s: int = Field(default=600, ge=1)
