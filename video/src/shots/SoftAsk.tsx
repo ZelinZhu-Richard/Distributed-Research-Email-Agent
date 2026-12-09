@@ -5,13 +5,13 @@
 // solid while typing or deleting, blinks twice (5f half-period) when done, then is removed;
 // ≥50f of true stillness at the end. Characters are frame-exact (no easing). Used once.
 // Adapted: the drama is the product's tone rule. The pushy ask is replaced by a humble one, on
-// the product's paper, in Charter. The line is left-anchored, so appended characters never
+// a sheet of the product's letter paper lying on its linen desk, in Charter. The line is left-anchored, so appended characters never
 // reflow the ones before them. The demo's marker underlay is dropped: highlighter yellow is
 // reserved for claims.
-import { AbsoluteFill, useCurrentFrame } from 'remotion';
+import { AbsoluteFill, staticFile, useCurrentFrame } from 'remotion';
 import { Desk } from '../lib/Desk';
 import { EASE, ramp } from '../lib/polish';
-import { C, SERIF } from '../lib/tokens';
+import { C, SERIF, shadow } from '../lib/tokens';
 
 const GREETING = 'Dear Professor Okafor,';
 export const TEXT1 = 'Reply by Friday.';
@@ -27,7 +27,8 @@ const CURSOR_OFF = TYPE2_END + 20;
 export const SOFT_ASK_LAST_CHANGE = Math.max(CURSOR_OFF, TYPE2_END + 18);
 
 const SIZE = 92;
-const LEFT = 220;
+const SHEET = { x: 150, y: 250, w: 1620, h: 520 };
+const PAD = 110;
 
 const cursorOn = (f: number) => {
   if (f >= CURSOR_OFF || f < T1 - 2) return false;
@@ -47,13 +48,22 @@ export const SoftAsk: React.FC = () => {
   const after = ramp(f, TYPE2_END + 4, 14, EASE.out);
   return (
     <AbsoluteFill>
-      <Desk paper />
-      <div style={{ position: 'absolute', left: LEFT, top: 360, fontFamily: SERIF, fontSize: 48, color: C.soft, opacity: greet }}>{GREETING}</div>
-      <div style={{ position: 'absolute', left: LEFT, top: 452, height: SIZE * 1.2, display: 'flex', alignItems: 'center', fontFamily: SERIF, fontSize: SIZE, fontWeight: 700, color: C.ink, letterSpacing: '-0.015em', whiteSpace: 'pre' }}>
-        <span>{shown}</span>
-        {cursorOn(f) && <span style={{ display: 'inline-block', width: 6, height: SIZE * 0.95, marginLeft: 6, borderRadius: 3, background: C.ink }} />}
+      <Desk />
+      {/* A sheet of the product's letter paper on its linen desk: the email being written. */}
+      <div
+        style={{
+          position: 'absolute', left: SHEET.x, top: SHEET.y, width: SHEET.w, height: SHEET.h, borderRadius: 4, overflow: 'hidden',
+          backgroundColor: C.sheet, backgroundImage: `url(${staticFile('textures/paper.jpg')})`, backgroundSize: '1920px 1080px',
+          boxShadow: shadow(40),
+        }}
+      >
+        <div style={{ position: 'absolute', left: PAD, top: 96, fontFamily: SERIF, fontSize: 48, color: C.soft, opacity: greet }}>{GREETING}</div>
+        <div style={{ position: 'absolute', left: PAD, top: 186, height: SIZE * 1.2, display: 'flex', alignItems: 'center', fontFamily: SERIF, fontSize: SIZE, fontWeight: 700, color: C.ink, letterSpacing: '-0.015em', whiteSpace: 'pre' }}>
+          <span>{shown}</span>
+          {cursorOn(f) && <span style={{ display: 'inline-block', width: 6, height: SIZE * 0.95, marginLeft: 6, borderRadius: 3, background: C.ink }} />}
+        </div>
+        <div style={{ position: 'absolute', left: PAD, top: 330, fontFamily: SERIF, fontStyle: 'italic', fontSize: 52, color: C.soft, opacity: after, transform: `translateY(${((1 - after) * 10).toFixed(2)}px)` }}>{AFTER}</div>
       </div>
-      <div style={{ position: 'absolute', left: LEFT, top: 596, fontFamily: SERIF, fontStyle: 'italic', fontSize: 52, color: C.soft, opacity: after, transform: `translateY(${((1 - after) * 10).toFixed(2)}px)` }}>{AFTER}</div>
     </AbsoluteFill>
   );
 };

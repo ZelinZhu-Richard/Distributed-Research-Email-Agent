@@ -6,7 +6,7 @@
 // concentric ripple (3f apart, 10f each, radius 14→54/78) confirms the click; the camera pushes
 // in to hand over. Adapted: the field is the real Add-a-person dialog's Name input (the plate
 // is captured empty), the target is its "Add person" button, and the hand-over is the real
-// list with the new person in their slot (Q9) and the dashboard's own confirmation toast.
+// list with the new person in their slot (Q9).
 import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from 'remotion';
 import layout from '../live-layout.json';
 import { Cursor } from '../lib/Cursor';
@@ -19,21 +19,23 @@ export const NAME = 'Iris Nakamura';
 export const TYPE_START = 6;
 const TYPE_END = TYPE_START + NAME.length * 3;
 export const CLICK = 66;
-const SWAP = CLICK + 4;
+const SWAP = CLICK + 6;
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 
 const field = L.name;
 const submit = { x: L.submit.x + L.submit.w / 2, y: L.submit.y + L.submit.h / 2 };
-const iris = L.after.people[0];
 
 const CAMS: Cam[] = [
   { cx: field.x + field.w / 2 + 120, cy: field.y + field.h / 2 + 10, zoom: 2.0 }, // the Name field
   { cx: 960, cy: 540, zoom: 1.12 }, // the dialog
-  { cx: iris.x + iris.w / 2 + 230, cy: iris.y + iris.h / 2 + 120, zoom: 1.32 }, // Iris in the list
+  // After the add: a gentle pull-back that brings in Iris's new row (top left) and the product's
+  // own toast, "Added Iris Nakamura. The next run reads their page." (bottom), and lands next to
+  // the route shot's opening full-page framing, so the cut between them is a small step.
+  { cx: 950, cy: 548, zoom: 1.04 },
 ];
 const camAt = (f: number): Cam => {
   let cam = lerpCam(CAMS[0], CAMS[1], ramp(f, TYPE_END + 2, 12, EASE.swift));
-  cam = lerpCam(cam, CAMS[2], ramp(f, SWAP, 16, EASE.smooth));
+  cam = lerpCam(cam, CAMS[2], ramp(f, SWAP, 14, EASE.smooth));
   return cam;
 };
 
@@ -49,7 +51,7 @@ export const AddPerson: React.FC = () => {
   const typed = frame < TYPE_START ? 0 : Math.min(NAME.length, Math.floor((frame - TYPE_START) / 3) + 1);
   const caretOn = frame >= TYPE_START - 2 && frame < CLICK && (frame <= TYPE_END || Math.floor((frame - TYPE_END) / 8) % 2 === 0);
   const focus = interpolate(frame, [TYPE_START - 6, TYPE_START - 2, CLICK, CLICK + 4], [0, 1, 1, 0], clamp);
-  const after = ramp(frame, SWAP, 4, EASE.out);
+  const after = frame >= SWAP ? 1 : 0; // a hard cut: the dialog closes at once in the product
 
   const ptr = ptrAt(frame);
   const ps = toScreen(cam, ptr.x, ptr.y);

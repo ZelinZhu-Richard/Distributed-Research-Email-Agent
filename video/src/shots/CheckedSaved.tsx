@@ -22,8 +22,8 @@ const TEX = 'textures/live/tomas.jpg';
 const CUES = [6, 12, 17, 21, 24, 26, 27, 28];
 const FLY = 12;
 const LAST_LAND = CUES[CUES.length - 1] + FLY;
-export const MOVE = LAST_LAND + 15; // batch rest (R2)
-export const STAMP = MOVE + 14;
+export const MOVE = LAST_LAND + 8 + 15; // the last seam fades (8f), then a 15f batch rest (R2)
+export const STAMP = MOVE + 12;
 const FLY_EASE = Easing.bezier(0.5, 0, 0.8, 0.75);
 const PANEL_BG = '#ffffff';
 const GREEN = '29,106,80';
@@ -31,13 +31,13 @@ const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 const airOf = (f: number, cue: number) => 1 - interpolate(f, [cue, cue + FLY], [0, 1], { ...clamp, easing: FLY_EASE });
 
 const CAMS: Cam[] = [
-  { cx: 716, cy: 1342, zoom: 1.58 },
-  { cx: 716, cy: 1358, zoom: 1.64 },
+  { cx: 716, cy: 1296, zoom: 1.5 },
+  { cx: 716, cy: 1372, zoom: 1.62 },
   { cx: 840, cy: 520, zoom: 1.5 },
 ];
 const camAt = (f: number): Cam => {
   const drift = lerpCam(CAMS[0], CAMS[1], ramp(f, 0, LAST_LAND + 8, EASE.smooth));
-  return lerpCam(drift, CAMS[2], ramp(f, MOVE, 14, M.camera));
+  return lerpCam(drift, CAMS[2], ramp(f, MOVE, 12, M.camera));
 };
 
 const pm = L.postmark;

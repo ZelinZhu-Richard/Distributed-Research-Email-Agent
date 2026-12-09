@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent / "public" / "audio" / "sfx"
 SFX = Path.home() / ".claude/skills/video-shotcraft/assets/scripts/sfx-source.py"
 TARGET_PEAK = -3.0
-QUIET_BELOW = -12.0
+QUIET_BELOW = -9.0  # was -12; lowered after the audibility check found the -9.8 dBFS click masked
 
 manifest_path = ROOT / "audio-manifest.json"
 manifest = json.loads(manifest_path.read_text())

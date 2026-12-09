@@ -80,7 +80,7 @@ Edits: None recorded; update if edited.
 fs-687107.mp3 — Mouse 2 Button Fast Click by aphom000
 https://freesound.org/people/aphom000/sounds/687107/
 CC0-1.0: http://creativecommons.org/publicdomain/zero/1.0/
-Edits: None recorded; update if edited.
+Edits: Peak-normalized: +6.78 dB to -3.0 dBFS sample peak, re-encoded MP3 (libmp3lame q2).
 ~~~
 
 ~~~text
@@ -136,7 +136,7 @@ Edits: None recorded; update if edited.
 fs-879797.mp3 — Shine Chime by Qvantor
 https://freesound.org/people/Qvantor/sounds/879797/
 CC0-1.0: http://creativecommons.org/publicdomain/zero/1.0/
-Edits: None recorded; update if edited.
+Edits: Peak-normalized: +6.75 dB to -3.0 dBFS sample peak, re-encoded MP3 (libmp3lame q2).
 ~~~
 
 ~~~text

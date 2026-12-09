@@ -41,9 +41,19 @@ export const PageCam: React.FC<{
             zoom,
             transform: `translate(${960 / zoom - cx}px, ${540 / zoom - cy}px) rotateY(${cam.rotY ?? 0}deg) rotateX(${cam.rotX ?? 0}deg)`,
             transformOrigin: `${cx}px ${cy}px`,
-            transformStyle: 'preserve-3d',
+            // Flat unless the camera itself rotates: overlays that tilt in 3D (row-embed) must
+            // not intersect the page plane (as in the demos' flat PageCam2D).
+            transformStyle: cam.rotX || cam.rotY ? 'preserve-3d' : 'flat',
           }}
         >
+          {/* The desk continues past the page's edges at the page's own scale, so a camera that
+              reaches an edge shows no seam (the page's background is the same linen). */}
+          <div
+            style={{
+              position: 'absolute', left: -3000, top: -3000, width: 1920 + 6000, height: pageH + 6000,
+              backgroundImage: `url(${staticFile('textures/linen.jpg')})`, backgroundSize: '1920px 1080px',
+            }}
+          />
           <Img src={staticFile(src)} style={{ position: 'absolute', width: 1920, height: pageH }} />
           {children}
         </div>

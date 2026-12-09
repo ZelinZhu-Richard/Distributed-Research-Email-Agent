@@ -1,7 +1,7 @@
 import { AbsoluteFill, Audio, Sequence, interpolate, staticFile } from 'remotion';
 import { BGM_FILE, BGM_VOLUME } from './beat';
 import { Caption } from './lib/Caption';
-import { SFX } from './sfx';
+import { musicDuck, SFX } from './sfx';
 import { CAPTIONS, SHOTS, TITLE_CARDS, TOTAL, type ShotId } from './timeline';
 import { AddPerson } from './shots/AddPerson';
 import { BrandOpen } from './shots/BrandOpen';
@@ -60,7 +60,8 @@ export const Main: React.FC<{ bgm: boolean }> = ({ bgm }) => (
         volume={(f) =>
           BGM_VOLUME *
           interpolate(f, [0, 18], [0, 1], { extrapolateRight: 'clamp' }) *
-          interpolate(f, [TOTAL - 36, TOTAL], [1, 0], { extrapolateLeft: 'clamp' })
+          interpolate(f, [TOTAL - 36, TOTAL], [1, 0], { extrapolateLeft: 'clamp' }) *
+          musicDuck(f)
         }
       />
     ) : null}

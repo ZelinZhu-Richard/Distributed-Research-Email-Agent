@@ -425,20 +425,27 @@
       "rating_count": 64,
       "provider": "freesound",
       "file": "fs-687107.mp3",
-      "sha256": "87489f6452057091ef80f98aa84958d684def418806b9780b05e5ffaf13e728c",
+      "sha256": "6a1dc14390cbe656acdcffc2705d62d9cadc39bafe0caa4d28e8be5ef58c88c2",
       "download_url": "https://cdn.freesound.org/previews/687/687107_11545182-hq.mp3",
       "download_kind": "mp3-preview-hq",
       "is_preview": true,
       "downloaded_at": "2026-12-08T20:53:22.047057+00:00",
       "license_checked_at": "2026-12-08T20:53:22.047065+00:00",
-      "changes": [],
+      "changes": [
+        {
+          "action": "peak-normalize",
+          "gain_db": 6.78,
+          "at": "2026-12-08T23:59:24.064787+00:00",
+          "note": "Peak-normalized: +6.78 dB to -3.0 dBFS sample peak, re-encoded MP3 (libmp3lame q2)"
+        }
+      ],
       "analysis": {
         "codec": "mp3",
         "sample_rate": 44100,
         "channels": 1,
         "duration_seconds": 0.240917,
-        "sample_peak_dbfs": -9.776,
-        "rms_dbfs": -36.985,
+        "sample_peak_dbfs": -2.964,
+        "rms_dbfs": -30.217,
         "energy_window_seconds": 0.01,
         "energy_peak_seconds": 0.145,
         "active_start_seconds": 0.01,
@@ -734,24 +741,31 @@
       "rating_count": 14,
       "provider": "freesound",
       "file": "fs-879797.mp3",
-      "sha256": "75f261b9a84f2b86096ebcf848dc0cec28ff35491c9965b5931e137f7c5bc6ff",
+      "sha256": "620d96fdaa37e22acb12f8dba698581ee26e2fe491cf06bd8ea79f616a4afbc8",
       "download_url": "https://cdn.freesound.org/previews/879/879797_19512113-hq.mp3",
       "download_kind": "mp3-preview-hq",
       "is_preview": true,
       "downloaded_at": "2026-12-08T20:53:28.694561+00:00",
       "license_checked_at": "2026-12-08T20:53:28.694577+00:00",
-      "changes": [],
+      "changes": [
+        {
+          "action": "peak-normalize",
+          "gain_db": 6.75,
+          "at": "2026-12-08T23:59:24.556925+00:00",
+          "note": "Peak-normalized: +6.75 dB to -3.0 dBFS sample peak, re-encoded MP3 (libmp3lame q2)"
+        }
+      ],
       "analysis": {
         "codec": "mp3",
         "sample_rate": 48000,
         "channels": 2,
         "duration_seconds": 2.367292,
-        "sample_peak_dbfs": -9.749,
-        "rms_dbfs": -29.627,
+        "sample_peak_dbfs": -3.035,
+        "rms_dbfs": -22.878,
         "energy_window_seconds": 0.01,
         "energy_peak_seconds": 0.205,
         "active_start_seconds": 0.0,
-        "active_end_seconds": 1.58,
+        "active_end_seconds": 1.55,
         "activity_threshold_db_below_peak_rms": -40
       }
     },

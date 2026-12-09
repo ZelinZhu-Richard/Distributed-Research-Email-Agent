@@ -34,9 +34,10 @@ in a noisy room. The film has to read **with the sound off**: captions on every 
 | Show the real product | Real 2× screenshots of `python -m src.main ui --demo` (Q1), filmed with PageCam |
 | Sound off | ≥56px captions on every feature shot; title cards carry the story between them |
 | Humble tone (user feedback) | Copy never boasts; the soft-ask shot shows a demanding ask being replaced by a gentle one |
+| Scope of "you stay in control" | The product has an auto mode that can send without review (README). The film shows the default, drafts you read first, and says "By default" so the claim stays true |
 | Data | Only the made-up `--demo` sample: fictional people, `.example` domains, the "Jordan Example" profile. No real names or addresses (D1, D2, D5) |
 | Format | 1920×1080 @ 30fps, 92 beats = 1359 frames (45.3s) |
-| Audio | Mixkit "House Vibez" (Lily J), Mixkit Stock Music Free License, no attribution required. SFX from Freesound, CC0 by default. Two renders from one timeline: `promo.mp4` and `promo-nobgm.mp4` |
+| Audio | Mixkit "House Vibez" (Lily J), Mixkit Stock Music Free License, no attribution required (`public/audio/bgm/ATTRIBUTION.md`). SFX from Freesound, CC0 by default. The music ducks under the quiet foley. Two renders from one timeline: `promo.mp4` and `promo-nobgm.mp4` |
 | Call to action | Wordmark, tagline and the GitHub repository path |
 
 ## 1. Music (music-beat-sync §1–3)
@@ -58,8 +59,8 @@ in a noisy room. The film has to read **with the sound off**: captions on every 
 | Film beats | Music | Use |
 |---|---|---|
 | 0–59 | Steady melodic section, no strong kick (RMS 0.28–0.33) | Open, hero and features at an even, calm pace |
-| 60–79 | Breakdown, energy falling to RMS 0.22 | The soft-ask typing and the third title card: the quietest moments |
-| 77–83 | Kicks build from 80 | The finale's group photo assembles, one element landing per beat (78–83) |
+| 60–79 | Breakdown, energy falling to RMS 0.22 | The soft-ask typing, the third title card and the saved shot: the quietest moments |
+| 78–83 | Kicks build from 80 | The finale's group photo assembles, one element landing per beat (79–83, the last beat lands a pair) |
 | **84** | **Drop** (RMS 0.37) | **Wordmark impact**: the film's one whole-frame hit |
 | 88 | Strongest kick in the window | Tagline and call to action land (element layer only) |
 | 92 | — | End (frame 1359): music fades over the last 36 frames, picture fades to ink over the last 12 |
@@ -128,37 +129,57 @@ loosened.
 | Breathers | paper-title-card | `SC/demos/typography/paper-title-card/PaperTitleCard.tsx` | Text only |
 | Finale | outro-group-photo-launch | `SC/demos/outro/outro-group-photo-launch/OutroGroupPhotoLaunch.tsx` | One element per feature |
 
+### Deliberate deviations from the cards (aesthetic-rules)
+
+Each is a choice, made for the product, not a slip:
+
+| Where | Card default | This film | Why |
+|---|---|---|---|
+| Title cards (paper-title-card) | Accent word in the card's amber | Accent word in italic ink | Amber is banned (V3) and yellow is reserved for claims; italic ink keeps the emphasis in the product's own palette |
+| Title-card tempo | Word i presses in at 4 + 4i over 9f | Kept as tuned | The full sentence then holds about 14f before an 8f fade. The words are readable as they press in (from f4), so a seven-word line is on screen for about 1.5 s. Stretching the cards would move every later cut off the beat grid |
+| Asks softly (typewriter-moves · error-retype) | Monospace | Proportional Charter, left-anchored, with the caret as an inline bar after the last character, so typed letters never reflow | It is a letter, and the product writes letters in Charter; monospace would read as code |
+| Typing as a lead action | Once per film (AR-P4) | Twice: the Name field (type-and-filter, 39f) and the soft ask (error-retype) | Different cards with different jobs: filling a form field versus rewriting a sentence. The name typing is short and functional; the soft ask is that shot's hero |
+| Cursor clicks | Once per film (AR-P4) | Twice: note 4 opens the source drawer; "Add person" adds Iris | Each click opens something real in the product. The cursor is a pointer, never the motion hero |
+| Finale crane (outro-group-photo-launch) | Background defocus to 14px | Kept, plus the cast recedes after the drop (opacity −30%, 1.1px blur) | Six real cut-outs are busier than the demo's cards; the recede keeps the wordmark first in reading order |
+
 ## 4. Storyboard (final; frame bounds = `beatF`, which includes the measured output offset)
 
-Picture locked 2026-12-08. Two changes from the first draft, both to keep a card's hard limit:
+Picture locked 2026-12-08, then revised after the independent review (`REVIEW.md`). Changes
+from the first draft, each to keep a card's hard limit or answer a review finding:
 - **add** takes a beat from **route**, so the 13-character name can type at 3f per character.
 - **soft** takes a beat from the **finale**, so error-retype keeps its three speeds and a still
   ending of 50f or more.
+- **saved** takes a beat from the **finale** (review must-fix 4), so the check rows get a 15f
+  rest and the postmark holds for more than 1 s.
 
 | # | Beats | Frames | Shot | Main action | Caption / title |
 |---|---|---|---|---|---|
 | 1 | 0–8 | 0–119 | Brand open | The pen draws the logo (envelope, flap, highlighter stroke); "Outreach desk" presses in letter by letter; kicker types; 33f hold; lifts away in 7f | — |
 | 2 | 8–22 | 119–326 | Hero: letter + sources | Overview → fly to Maya's letter; highlighter strokes draw the four claims, notes fade in; cursor to claim 2 (note 2 lights); cursor to note 4, click → source drawer slides in with the quote lit; 35f hold | "Every claim quotes its source." |
 | 3 | 22–26 | 326–385 | Title 1 | Words press in; underline closes | "It reads their *work* / before it writes." |
-| 4 | 26–32 | 385–473 | Add a person | "Iris Nakamura" typed into the real Name field at 3f/char (focus ring, caret); pull back; cursor clicks "Add person" (double ripple); Iris lands in the list | "Add someone, or scan a whole faculty page." |
-| 5 | 32–41 | 473–606 | Route during a run | Whole page with the "Sample run: Writing to Ana Sousa" pill; dive to the route; travel with counts rolling in; hard stop on "In Gmail drafts", push ×1.28; 31f hold | "It reads each page, judges the fit, and writes." |
+| 4 | 26–32 | 385–473 | Add a person | "Iris Nakamura" typed into the real Name field at 3f/char (focus ring, caret); pull back; cursor clicks "Add person" (double ripple); hard cut as the dialog closes, as it does in the product; the camera pulls back gently to show Iris's new row and the product's own toast, "Added Iris Nakamura. The next run reads their page.", landing next to the route shot's opening full-page framing | "Add someone, or scan a whole faculty page." |
+| 5 | 32–41 | 473–606 | Route during a run | Whole page with the "Sample run: Writing to Ana Sousa" pill; dive to the route; travel with counts rolling in; the camera brakes on "In Gmail drafts" (f557), push ×1.28 until f567; the last counts pop before the brake; 39f still | "It reads, judges and writes for everyone on your list." |
 | 6 | 41–45 | 606–665 | Title 2 | — | "No source? / The draft *waits* for you." |
 | 7 | 45–53 | 665–783 | Fact-check | Corner marks; red pencil traces the held-back box along its own radii; close; contents ink in; wavy underline under "2019"; 36f hold | "An unsourced number holds the draft back." |
-| 8 | 53–66 | 783–975 | Asks softly | "Reply by Friday." (2f/char) → hesitate → delete (1.5f) → "Would you be open to a chat?" (1.5f) → "I would completely understand if not."; 52f still | — (the words are the message) |
-| 9 | 66–70 | 975–1034 | Title 3 | — | "You read *every* email / before it goes." |
-| 10 | 70–77 | 1034–1137 | Checked, then saved | Eight check rows drop into their real slots (green seams); 15f rest; camera rises; DRAFT postmark lands; 30f hold | "Checked twice, then saved to your drafts." |
-| 11 | 77–92 | 1137–1359 | Finale | Seven cut-outs land one per beat (78–83); logo presses in on the drop (84, the one whole-frame hit); letters, rule, tagline on the strongest kick (88); repo; hold; fade to ink | — |
+| 8 | 53–66 | 783–975 | Asks softly | On a sheet of paper lying on the linen desk: "Reply by Friday." (2f/char) → hesitate → delete (1.5f) → "Would you be open to a chat?" (1.5f) → "I would completely understand if not."; 52f still | — (the words are the message) |
+| 9 | 66–70 | 975–1034 | Title 3 | — | "By default, every email / waits for *you*." |
+| 10 | 70–78 | 1034–1152 | Checked, then saved | Eight check rows drop into their real slots (green seams) on a flat layer; 15f rest; camera rises (12f); DRAFT postmark lands (f1109); 43f hold | "Checked twice, then saved to your drafts." |
+| 11 | 78–92 | 1152–1359 | Finale | Six cut-outs, one per feature, land on the building kicks: the route (beat 79), Iris's new row (80), a lit margin note (81), the soft ask from Maya's letter (82), then the held-back box and the postmark together (83). On the drop (84, f1241, the one whole-frame hit) the logo presses in and the cast recedes (opacity −30%, 1.1px blur) so the wordmark leads; tagline and repo on the strongest kick (88, f1300); hold; fade to ink | — |
 
 QA stills for each shot are archived in `out/qa/` (mid-action and settled).
 
 ## 4b. Sound (stage 6)
 
-- **Music:** House Vibez, volume 0.42, 18f fade in, 36f fade out. The `bgm` prop turns it off
+- **Music:** House Vibez, volume 0.42, 18f fade in, 36f fade out, ducked under the quiet foley
+  (see Audibility). The `bgm` prop turns it off
   for `promo-nobgm.mp4`; everything else comes from the same timeline.
 - **SFX:**
-  - 111 entries in `src/sfx.ts`, derived from the shots' exported action frames.
-  - 20 Freesound CC0 sounds; files, licenses and edits are recorded in
-    `public/audio/sfx/audio-manifest.json` and `FREESOUND-CREDITS.md`.
+  - 110 entries in `src/sfx.ts`, derived from the shots' exported action frames.
+  - 19 Freesound CC0 sounds are used. A 20th, `fs-257518` (a short scribble), was downloaded as
+    a candidate and is not used; it stays credited in the manifest because it is in the repo.
+    Files, licenses and edits are recorded in `public/audio/sfx/audio-manifest.json` and
+    `FREESOUND-CREDITS.md`.
+  - The music's source and licence are in `public/audio/bgm/ATTRIBUTION.md`.
   - The quiet files were peak-normalized to −3 dBFS (`scripts/normalize-sfx.py`).
   - Sounds were chosen by source (real marker, pencil, keys, mouse, stamp, paper). They were not
     auditioned by ear: measurements are not listening.
@@ -182,8 +203,43 @@ QA stills for each shot are archived in `out/qa/` (mid-action and settled).
     later.
   - Mean error +0.09f, so there is no systematic offset. Table in
     `analysis/postrender_beats.json`.
-- **Audibility** (`analysis/sfx_audibility.py`): all 111 entries reach within 6 dB of their
-  expected peak in the render. The mix peaks below 0 dBFS.
+- **Audibility** (`analysis/sfx_audibility.py`, rewritten after the review found the first
+  version measured the music's peak, not the SFX): the music is isolated as with − without, and
+  each SFX is compared with it at its loudest moment (three STFT columns, about 16 ms, found in
+  the 150 ms where its peak should land), in the bins that carry 80% of that SFX's energy. ≥6 dB
+  is clear, 3–6 dB weak, under 3 dB masked. The subtraction was validated against the music
+  rebuilt from the source WAV (gain, fades and a 2032-sample lag): they agree to −36 dB, so the
+  "music" estimate is not AAC residue.
+  - The review's run found four entries masked or weak: the add-shot whoosh (+0.4 dB), the
+    sixth route tick (+2.7 dB), the brand-exit whoosh (+3.3 dB) and the fourth marker stroke
+    (+5.2 dB).
+  - The corrected check then found far more buried than the review had: the typing, the
+    backspaces, the route ticks, the pencil and both clicks sat under the music in their own
+    bands. Raising them alone would have made the mix shouty, so the fix has three parts:
+    - **Music ducking** (`MUSIC_DUCKS` in `src/sfx.ts`, applied in `Main.tsx`), each window
+      derived from its shot's action frames, with 6–10f ramps:
+      - −3 dB under the name typing and the Add click
+      - −2.5 dB while the route counts roll in
+      - −3 dB under the red pencil
+      - −6 dB under the soft ask's type, hesitate, delete and retype. error-retype's three speeds
+        must be heard, and the music swells back for the still ending.
+    - **Louder effects:**
+      - typing 0.45–0.55
+      - backspaces 0.45
+      - route ticks 0.8 → 0.7
+      - pencil trace 0.7, underline 0.6
+      - whooshes 0.45–0.6
+      - finale swooshes 0.46 → 0.36
+      - marker strokes 0.46 → 0.40
+    - **Normalization:** the click (fs-687107, −9.8 dBFS) is peak-normalized to −3 dBFS. The
+      threshold in `scripts/normalize-sfx.py` was lowered from −12 to −9 dBFS, which also
+      raised the sparkle (fs-879797); its volume was halved to keep its level.
+  - **Result** (final renders, 2026-12-08): of 110 entries, 95 are clear, 6 weak and 9 masked.
+    - Masked: two keys and three backspaces inside the 1.5f-per-character bursts, route ticks
+      2 and 6, and the pair of finale swooshes that land together on beat 83 under the riser.
+    - In each case the stream or sequence around them is clearly heard, so they were left.
+    - The mix peaks at −1.1 dBFS (no clipping); mean −20.0 dB with music, −29.0 dB without.
+    - The beat check is unchanged: every cut is within 0.6f, and the mean error is +0.09f.
 
 ## 5. Data and safety
 

@@ -25,7 +25,7 @@ export const Caption: React.FC<{ text: string; duration: number; align?: 'left' 
         style={{
           padding: '22px 36px 24px',
           borderRadius: 16,
-          background: 'rgba(255,255,255,0.95)',
+          background: '#ffffff',
           boxShadow: shadow(18),
           fontFamily: SANS,
           fontWeight: 600,

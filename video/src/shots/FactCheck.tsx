@@ -19,7 +19,7 @@ const BOX = L.held;
 const FLAG = L.flag;
 const RADII = [4, 10, 6, 12]; // top-left, top-right, bottom-right, bottom-left
 export const TRACE0 = 8, TRACE1 = 44;
-export const UL0 = 64, UL1 = 82;
+export const UL0 = 60, UL1 = 78;
 const DARK = '#6e0f14';
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 

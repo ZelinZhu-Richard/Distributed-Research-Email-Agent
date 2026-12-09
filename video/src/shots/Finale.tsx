@@ -9,7 +9,7 @@
 // grows with 190px extension lines; a letter-spacing breath; deterministic particles (<30);
 // a sign-off hold ≥30f; no caption.
 // Adapted to the music and the product: each element lands on one of the building kicks
-// (beats 78–83), the logo lands exactly on the drop (beat 84, the film's one whole-frame hit:
+// (beats 79–83), the logo lands exactly on the drop (beat 84, the film's one whole-frame hit:
 // a 1.2% scale pump), the tagline lands on the strongest kick (beat 88). The demo's warm gold
 // dust and warm stage light become faint ink specks and cool white light (the product's
 // palette); the closing fade goes to the product ink.
@@ -30,17 +30,20 @@ const FLY_EASE = Easing.bezier(0.34, 1.4, 0.44, 1);
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 const WORD = 'Outreach desk';
 
-type El = { key: string; src: string; w: number; h: number; cx: number; cy: number; scale: number; rot: number; dx: number; dy: number; land: number; card?: boolean; radius: number };
+type Crop = { tex: string; pageH: number; box: { x: number; y: number; w: number; h: number } };
+type El = { key: string; src?: string; crop?: Crop; w: number; h: number; cx: number; cy: number; scale: number; rot: number; dx: number; dy: number; land: number; card?: boolean; radius: number };
 const lay = layout;
-// Two bands around the wordmark (which keeps y 400–720 to itself): four above, three below.
+// One element per feature shown, in two bands around the wordmark (which keeps y 400–720), each
+// landing on one of the building kicks (beats 79–83; the last beat lands a pair, left and right).
+const IRIS = lay.add.after.people[0];
+const ASK = { x: 436, y: 921, w: 570, h: 88 }; // the humble ask's lines in Maya's real letter
 export const ELS: El[] = [
-  { key: 'route', src: 'run-route.png', w: lay.run.route.w, h: lay.run.route.h, cx: 960, cy: 92, scale: 0.56, rot: 0, dx: 0, dy: -240, land: local(78), radius: 10 },
-  { key: 'pill', src: 'run-pill.png', w: lay.run.pill.w, h: lay.run.pill.h, cx: 800, cy: 236, scale: 0.92, rot: 1.5, dx: 0, dy: -300, land: local(78) + 7, radius: 22 },
-  { key: 'row', src: 'maya-row.png', w: lay.maya.row.w, h: lay.maya.row.h, cx: 300, cy: 262, scale: 1.0, rot: -4, dx: -480, dy: 0, land: local(79), radius: 0 },
-  { key: 'note', src: 'maya-note2.png', w: lay.maya.noteCutout.w, h: lay.maya.noteCutout.h, cx: 1540, cy: 268, scale: 1.12, rot: 3.5, dx: 480, dy: 40, land: local(80), radius: 10 },
-  { key: 'held', src: 'helen-held.png', w: lay.helen.held.w, h: lay.helen.held.h, cx: 440, cy: 872, scale: 0.92, rot: -3, dx: -420, dy: 280, land: local(81), radius: 8 },
-  { key: 'check', src: 'tomas-check3.png', w: lay.tomas.rows[2].w, h: lay.tomas.rows[2].h, cx: 1130, cy: 900, scale: 1.8, rot: 2, dx: 380, dy: 300, land: local(82), card: true, radius: 10 },
-  { key: 'postmark', src: 'maya-postmark.png', w: lay.maya.postmark.w, h: lay.maya.postmark.h, cx: 1680, cy: 842, scale: 1.05, rot: -2, dx: 420, dy: 0, land: local(83), card: true, radius: 12 },
+  { key: 'route', src: 'run-route.png', w: lay.run.route.w, h: lay.run.route.h, cx: 960, cy: 92, scale: 0.56, rot: 0, dx: 0, dy: -240, land: local(79), radius: 10 },
+  { key: 'added', crop: { tex: 'add-after.jpg', pageH: 1080, box: IRIS }, w: IRIS.w, h: IRIS.h, cx: 300, cy: 262, scale: 1.0, rot: -4, dx: -480, dy: 0, land: local(80), radius: 6 },
+  { key: 'note', src: 'maya-note2.png', w: lay.maya.noteCutout.w, h: lay.maya.noteCutout.h, cx: 1560, cy: 262, scale: 1.12, rot: 3.5, dx: 480, dy: 40, land: local(81), radius: 10 },
+  { key: 'ask', crop: { tex: 'maya.jpg', pageH: lay.maya.pageH, box: ASK }, w: ASK.w, h: ASK.h, cx: 930, cy: 250, scale: 1.02, rot: -1.5, dx: 0, dy: -300, land: local(82), radius: 6 },
+  { key: 'held', src: 'helen-held.png', w: lay.helen.held.w, h: lay.helen.held.h, cx: 470, cy: 872, scale: 0.92, rot: -3, dx: -420, dy: 280, land: local(83), radius: 8 },
+  { key: 'postmark', src: 'maya-postmark.png', w: lay.maya.postmark.w, h: lay.maya.postmark.h, cx: 1470, cy: 868, scale: 1.05, rot: -2, dx: 420, dy: 260, land: local(83), card: true, radius: 12 },
 ];
 
 const SPECKS = Array.from({ length: 18 }, (_, i) => ({
@@ -81,7 +84,7 @@ export const Finale: React.FC = () => {
       <AbsoluteFill style={{ opacity: fadeOut }}>
         <AbsoluteFill style={{ transform: `perspective(1400px) rotateX(${camTilt}deg) scale(${camScale})`, transformOrigin: '50% 45%' }}>
           <AbsoluteFill style={{ filter: `blur(${blur.toFixed(2)}px)` }}>
-            <PageCam src="textures/live/maya.jpg" pageH={lay.maya.pageH} cam={{ cx: 960, cy: 700, zoom: 0.78 }} />
+            <PageCam src="textures/live/maya.jpg" pageH={lay.maya.pageH} cam={{ cx: 960, cy: 820, zoom: 0.78 }} />
           </AbsoluteFill>
           <AbsoluteFill style={{ background: 'radial-gradient(1200px 800px at 50% 46%, rgba(233,237,243,0.86), rgba(233,237,243,0.62) 60%, rgba(233,237,243,0.42))' }} />
           {ELS.map((el) => {
@@ -97,7 +100,7 @@ export const Finale: React.FC = () => {
             const vy = velocity((fr) => posAt(fr)[1], frame);
             const press = interpolate(frame, [el.land - 3, el.land, el.land + 4], [0, 1, 0], clamp);
             const air = Math.max(0, 1 - t);
-            const op = interpolate(frame, [cue, cue + 3], [0, 1], clamp) * (1 - 0.12 * recede);
+            const op = interpolate(frame, [cue, cue + 3], [0, 1], clamp) * (1 - 0.3 * recede);
             const shadowCss = `0 ${(10 + 26 * air - 5 * press).toFixed(1)}px ${(24 + 46 * air - 12 * press).toFixed(1)}px rgba(26,33,71,${(0.16 + 0.1 * air + 0.06 * press).toFixed(3)}), 0 2px 6px rgba(26,33,71,0.08)`;
             return (
               <SpeedBlur key={el.key} vx={vx} vy={vy} amount={0.3} max={22}>
@@ -105,13 +108,24 @@ export const Finale: React.FC = () => {
                   style={{
                     position: 'absolute', left: el.cx - el.w / 2, top: el.cy - el.h / 2, width: el.w, height: el.h,
                     transform: `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) rotate(${(el.rot * (2 - t)).toFixed(3)}deg) scale(${(el.scale * (1.12 - 0.12 * t) * (1 - 0.015 * press)).toFixed(4)})`,
-                    opacity: op, filter: `saturate(${1 - 0.08 * recede})`,
+                    opacity: op, filter: `saturate(${1 - 0.08 * recede}) blur(${(1.1 * recede).toFixed(2)}px)`,
                   }}
                 >
                   {el.card ? (
                     <div style={{ position: 'absolute', inset: -12, borderRadius: el.radius, background: '#ffffff', boxShadow: shadowCss }} />
                   ) : null}
-                  <Img src={staticFile(`textures/live/${el.src}`)} style={{ position: 'absolute', inset: 0, width: el.w, height: el.h, borderRadius: el.radius, boxShadow: el.card ? undefined : shadowCss }} />
+                  {el.crop ? (
+                    <div
+                      style={{
+                        position: 'absolute', inset: 0, borderRadius: el.radius, boxShadow: shadowCss,
+                        backgroundImage: `url(${staticFile(`textures/live/${el.crop.tex}`)})`,
+                        backgroundSize: `1920px ${el.crop.pageH}px`,
+                        backgroundPosition: `-${el.crop.box.x}px -${el.crop.box.y}px`,
+                      }}
+                    />
+                  ) : (
+                    <Img src={staticFile(`textures/live/${el.src}`)} style={{ position: 'absolute', inset: 0, width: el.w, height: el.h, borderRadius: el.radius, boxShadow: el.card ? undefined : shadowCss }} />
+                  )}
                 </div>
               </SpeedBlur>
             );

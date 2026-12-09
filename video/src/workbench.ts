@@ -79,6 +79,8 @@ export const WORKBENCH = {
     cardName: 'Caption',
   })),
   sfx: SFX.map((s) => ({ from: s.from, duration: s.durationInFrames ?? 90, src: s.src, volume: s.volume, label: s.label })),
+  // The workbench plays the music at one constant volume; the film adds 18f/36f fades and the
+  // ducks in sfx.ts (MUSIC_DUCKS). Parity compares pictures, so it is unaffected.
   bgm: [{ from: 0, duration: TOTAL, src: BGM_FILE, volume: BGM_VOLUME, label: 'House Vibez (Mixkit), from 21.7s' }],
   order: ['captions'],
   original: Main,
