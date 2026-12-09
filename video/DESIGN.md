@@ -175,10 +175,9 @@ QA stills for each shot are archived in `out/qa/` (mid-action and settled).
   for `promo-nobgm.mp4`; everything else comes from the same timeline.
 - **SFX:**
   - 110 entries in `src/sfx.ts`, derived from the shots' exported action frames.
-  - 19 Freesound CC0 sounds are used. A 20th, `fs-257518` (a short scribble), was downloaded as
-    a candidate and is not used; it stays credited in the manifest because it is in the repo.
-    Files, licenses and edits are recorded in `public/audio/sfx/audio-manifest.json` and
-    `FREESOUND-CREDITS.md`.
+  - 19 Freesound CC0 sounds, all used. A 20th candidate (fs-257518, a short scribble) was
+    downloaded, not used, and removed. Files, licenses and edits are recorded in
+    `public/audio/sfx/audio-manifest.json` and `FREESOUND-CREDITS.md`.
   - The music's source and licence are in `public/audio/bgm/ATTRIBUTION.md`.
   - The quiet files were peak-normalized to −3 dBFS (`scripts/normalize-sfx.py`).
   - Sounds were chosen by source (real marker, pencil, keys, mouse, stamp, paper). They were not

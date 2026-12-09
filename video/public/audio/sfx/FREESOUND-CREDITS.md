@@ -138,10 +138,3 @@ https://freesound.org/people/Qvantor/sounds/879797/
 CC0-1.0: http://creativecommons.org/publicdomain/zero/1.0/
 Edits: Peak-normalized: +6.75 dB to -3.0 dBFS sample peak, re-encoded MP3 (libmp3lame q2).
 ~~~
-
-~~~text
-fs-257518.mp3 — Scribble_short.wav by waldram
-https://freesound.org/people/waldram/sounds/257518/
-CC0-1.0: http://creativecommons.org/publicdomain/zero/1.0/
-Edits: Peak-normalized: +11.11 dB to -3.0 dBFS sample peak, re-encoded MP3 (libmp3lame q2).
-~~~

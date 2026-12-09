@@ -768,49 +768,6 @@
         "active_end_seconds": 1.55,
         "activity_threshold_db_below_peak_rms": -40
       }
-    },
-    {
-      "id": "fs:257518",
-      "title": "Scribble_short.wav",
-      "author": "waldram",
-      "duration_seconds": 1.26599,
-      "preview_url": "https://cdn.freesound.org/previews/257/257518_114036-hq.mp3",
-      "downloads": 2513,
-      "page_url": "https://freesound.org/people/waldram/sounds/257518/",
-      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
-      "license": "CC0-1.0",
-      "description": "fast short scribbles on plastic surface.\r\nRecorded with Iphone 5. Noise reduced with Audacity.",
-      "rating": 4.6,
-      "rating_count": 29,
-      "provider": "freesound",
-      "file": "fs-257518.mp3",
-      "sha256": "9d3cdb3ab1d90fc32cedd1e3f7b41d144d856363cbf330f4ff9180d151674120",
-      "download_url": "https://cdn.freesound.org/previews/257/257518_114036-hq.mp3",
-      "download_kind": "mp3-preview-hq",
-      "is_preview": true,
-      "downloaded_at": "2026-12-08T20:53:29.384460+00:00",
-      "license_checked_at": "2026-12-08T20:53:29.384484+00:00",
-      "changes": [
-        {
-          "action": "peak-normalize",
-          "gain_db": 11.11,
-          "at": "2026-12-08T20:54:17.556101+00:00",
-          "note": "Peak-normalized: +11.11 dB to -3.0 dBFS sample peak, re-encoded MP3 (libmp3lame q2)"
-        }
-      ],
-      "analysis": {
-        "codec": "mp3",
-        "sample_rate": 44100,
-        "channels": 2,
-        "duration_seconds": 1.266,
-        "sample_peak_dbfs": -3.43,
-        "rms_dbfs": -22.123,
-        "energy_window_seconds": 0.01,
-        "energy_peak_seconds": 1.055,
-        "active_start_seconds": 0.0,
-        "active_end_seconds": 1.25,
-        "activity_threshold_db_below_peak_rms": -40
-      }
     }
   ]
 }

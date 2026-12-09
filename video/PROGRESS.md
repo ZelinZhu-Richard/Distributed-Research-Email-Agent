@@ -29,8 +29,6 @@ Mode: video-shotcraft autonomous free creation; music + SFX; ~45s, 16:9.
 - **Motion workbench:** port 5198 is taken by another project's workbench (fable-game). When it
   is free, run `node ~/.claude/skills/video-shotcraft/workbench/scripts/open.mjs video`, then
   `npm run parity`.
-- **Optional:** delete the unused `public/audio/sfx/fs-257518.mp3` and its manifest and credits
-  entries. It was left in place because deleting files needs the owner's OK.
 
 ## Running things
 
