@@ -38,3 +38,6 @@ profile.yaml
 contacts*.csv
 evals/*.yaml
 !evals/*.example.yaml
+
+# Front-end build tools (see frontend/README.md)
+frontend/node_modules/

@@ -9,7 +9,7 @@ sign_off: |
   https://example.com
 
 # reply_to: jordan@example.edu     # if replies should go somewhere other than your Gmail
-voice: Direct and concrete. Short sentences. Curious, never flattering.
+voice: Humble and warm. Short, plain sentences. Curious and grateful for their time; never flattering, never pushy.
 never_say: ["passionate about", "I hope this finds you well"]
 
 # Things you've done. One claim each; the email quotes these.
@@ -25,17 +25,17 @@ goals:
   - id: summer-research
     for: [professor]
     want: A research position in summer 2027.
-    ask: A 15-minute call about joining their group for summer 2027.
+    ask: Whether they might be open to a short chat about research opportunities in their group for summer 2027.
     good_fit: Works on uncertainty, forecasting, or reliable machine learning.
 
   - id: paper-question
     for: [professor]
     want: Feedback on my forecasting tool from someone who knows the area.
-    ask: Answer one specific question about their method by email.
+    ask: Whether they might have a moment to answer one question about their method.
     good_fit: Has published on the exact problem my tool handles.
 
   - id: startup-internship
     for: [founder]
     want: A summer 2027 engineering internship at a small team.
-    ask: A 15-minute call about helping their team in summer 2027.
+    ask: Whether they might be open to a short chat about helping their team in summer 2027.
     good_fit: Building data or machine learning tools, with a team under 50.

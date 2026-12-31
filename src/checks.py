@@ -91,3 +91,57 @@ def check_draft(draft: Draft, rules: Rules) -> list[str]:
         ):
             problems.append(f"This quote isn't in {claim.source_id}: {claim.quote!r}.")
     return problems
+
+
+# What check_draft and the second reader look for, as a person would read it. Each problem
+# message above belongs to the first kind whose sign it contains.
+_CHECK_KINDS = (
+    ("greeting", "Greets them by name", ("must greet",)),
+    ("length", "At most {max_words} words", ("words; the limit is",)),
+    (
+        "claims",
+        "Every claim quotes a source",
+        ("Claim text isn't", "This quote isn't", "There is no source called", "Cite at least"),
+    ),
+    ("numbers", "Every number appears in a source", ("numbers aren't in any source",)),
+    ("links", "Links are only your own", ("link isn't one of the sender's",)),
+    ("tone", "No pushy or banned phrases", ("Don't use the phrase",)),
+    (
+        "form",
+        "No placeholders or stray addresses",
+        ("Unfilled placeholder", "Don't put email addresses", "The subject must"),
+    ),
+)
+
+
+def summarize_checks(problems: list[str], max_words: int) -> list[dict[str, str]]:
+    """Each check a draft went through, with "passed", "failed" or "skipped".
+
+    The second reader only reads drafts that pass every code check, so it is "skipped" when one
+    failed.
+    """
+    left = list(problems)
+    summary: list[dict[str, str]] = []
+    for key, label, signs in _CHECK_KINDS:
+        hits = [p for p in left if any(sign in p for sign in signs)]
+        left = [p for p in left if p not in hits]
+        state = "failed" if hits else "passed"
+        summary.append({"key": key, "label": label.format(max_words=max_words), "state": state})
+        summary[-1]["detail"] = " ".join(hits)
+    unsupported = [p for p in left if p.startswith("Unsupported:")]
+    other = [p for p in left if not p.startswith("Unsupported:")]
+    code_failed = other or any(s["state"] == "failed" for s in summary)
+    review = "failed" if unsupported else "skipped" if code_failed else "passed"
+    summary.append(
+        {
+            "key": "review",
+            "label": "A second reader found nothing unsupported",
+            "state": review,
+            "detail": " ".join(unsupported),
+        }
+    )
+    if other:
+        summary.append(
+            {"key": "other", "label": "Other checks", "state": "failed", "detail": " ".join(other)}
+        )
+    return summary

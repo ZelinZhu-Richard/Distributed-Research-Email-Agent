@@ -3,6 +3,8 @@
 Finds professors and founders worth writing to, works out **what to ask each one**, writes a short
 personal email, fact-checks it, and leaves it in your Gmail drafts. Or sends it, in auto mode.
 
+![The dashboard: people on the left, and an email whose every claim is highlighted next to the quote that backs it](docs/dashboard.png)
+
 ## How it works
 
 ```
@@ -43,6 +45,27 @@ python -m src.main check
 `.env` and `profile.yaml` are git-ignored. An app password can read your whole mailbox, so keep it
 out of everything else and revoke it if you stop using this.
 
+## Dashboard
+
+```bash
+python -m src.main ui           # opens http://127.0.0.1:8765 in your browser
+python -m src.main ui --demo    # sample people in a separate database; no API keys needed
+```
+
+Add people, scan a faculty or team page, and start a run: a preview writes the emails without
+delivering them, and a full run puts them in your Gmail drafts. Open anyone to read their email. Each
+claim is highlighted, and the quote that backs it sits beside it, from their page or your profile.
+Click a quote to read it in context, on their whole page. Under each email, "How it was checked"
+lists every check it passed or failed, and a postmark shows when it was sent or saved to drafts.
+
+Each email sits on textured letter paper, on a linen desk, both drawn with
+[Canvas UI](https://canvasui.dev) (see `frontend/`).
+
+The dashboard listens only on your own machine and accepts changes only from its own page. Sending
+directly (auto mode) stays on the command line. The sample people in `--demo` are made up. There,
+**Sample run** plays a scripted run over them: nothing is fetched, no model is called, and nothing is
+sent. Each sample run starts from the same point, so it can be shown again.
+
 ## Use
 
 ```bash
@@ -75,6 +98,7 @@ the fit score.
 | `retry NAME` | Start over on someone |
 | `drop NAME` | Never contact someone |
 | `eval evals/fit.yaml` | Measure the fit scorer against your own judgment |
+| `ui` | Open the dashboard |
 
 ## Limits
 

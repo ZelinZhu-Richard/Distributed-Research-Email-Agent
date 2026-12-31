@@ -89,8 +89,8 @@ async def make_plan(app: App, c: Any, them: dict[str, str]) -> tuple[Plan, Goal]
                 "- goal_id: whichever of the sender's goals this person is best placed to help "
                 "with\n"
                 "- ask: the usual ask for that goal, adapted to this person's role and work. Keep "
-                "it as small as the original or smaller, and never promise anything the goal "
-                "doesn't mention.\n"
+                "it as small and as gentle as the original or more so, phrase it as something the "
+                "reader may decline, and never promise anything the goal doesn't mention.\n"
                 "- fact_ids: one to three facts about the sender that matter to this reader\n"
                 "NOTES, if present, come from the sender and outrank everything else."
             ),
@@ -118,9 +118,11 @@ async def _write(
         system=(
             f"Write one email from {p.name}, in the first person. {DATA_RULE}\n\n"
             f"How to write to a {c['kind']}:\n{book.guidance}\n\n"
-            f"The sender's voice: {p.voice or 'plain, warm and direct'}\n\n"
+            f"The sender's voice: {p.voice or 'plain, warm and humble'}\n\n"
             "Rules:\n"
             f"- At most {book.max_words} words, and shorter is better.\n"
+            "- Be humble and polite. Ask, never demand or assume a yes; make the request easy "
+            "to decline, and thank the reader for their time.\n"
             "- State only facts found in the sources. This applies to the sender as much as to "
             "the recipient: never invent skills, courses, results or experience.\n"
             "- Having read something is a fact too. Don't claim to have used, tried, watched or "

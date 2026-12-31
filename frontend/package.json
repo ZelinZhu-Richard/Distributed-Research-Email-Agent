@@ -1,0 +1,12 @@
+{
+  "name": "outreach-desk-effects",
+  "private": true,
+  "description": "Builds src/web/static/effects.js from Canvas UI components",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild effects.ts --bundle --format=esm --target=es2020 --banner:js=\"/* Built from frontend/ (npm run build). Canvas UI, https://canvasui.dev, MIT + Commons Clause. Paper texture adapted from Paper Shaders, https://github.com/paper-design/shaders, Apache-2.0. */\" --outfile=../src/web/static/effects.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
