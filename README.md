@@ -2,6 +2,10 @@
 
 A multi-agent system for academic outreach. Scrapes university faculty pages, evaluates research alignment via LLMs, and queues highly customized cold emails for review before sending.
 
+[![Watch the Outreach Desk demo (0:45)](docs/demo-video.jpg)](https://zelinzhu-richard.github.io/demos/#outreach-desk)
+
+*Demo video, 45 seconds, with made-up people. The Outreach Desk dashboard in it is on the [`dashboard`](https://github.com/ZelinZhu-Richard/Distributed-Research-Email-Agent/tree/dashboard) branch, not on `main` yet. The rest of this README describes the version on `main`.*
+
 ## Architecture
 
 ```
