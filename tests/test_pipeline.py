@@ -12,6 +12,7 @@ from src.checks import Draft
 from src.contacts import save_contact, save_org
 from src.errors import FatalError, MaybeSentError, NotSentError, RejectedError, RetryableError
 from src.stages.compose import Review
+from src.stages.deliver import select_people
 from src.stages.research import Fit
 from src.stages.scan import People
 from src.worker import Worker
@@ -441,3 +442,41 @@ async def test_do_not_contact_list_is_respected(app):
     await run(app, "auto")
     assert await statuses(app) == {"Ada Lovelace": "dropped"}
     assert not app.mailer.sent
+
+
+async def test_dropping_someone_while_their_page_loads_sticks(app, site, monkeypatch):
+    site.pages["/ada"] = BIO.format("Ada Lovelace") + "<p>ada@u.edu</p>"
+    org = await save_org(app.db, name="U", url=site.url)
+    ada = await save_contact(
+        app.db,
+        org_id=org,
+        kind="professor",
+        name="Ada Lovelace",
+        profile_url=site.url + "/ada",
+        added_by_hand=True,
+    )
+    await app.queue.enqueue("research", ada)
+    fetch = app.web.fetch
+
+    async def fetch_then_drop(url):
+        page = await fetch(url)
+        await app.db.execute("UPDATE contacts SET status = 'dropped' WHERE id = $1", ada)
+        return page
+
+    monkeypatch.setattr(app.web, "fetch", fetch_then_drop)
+    await run(app, "auto")
+    assert await statuses(app) == {"Ada Lovelace": "dropped"}
+    assert not app.mailer.sent and not app.mailer.drafts
+
+
+async def test_dropping_someone_while_people_are_chosen_sticks(app):
+    ada = await ready(app, status="assessed")
+    async with app.db.pool.acquire() as conn:
+        dropping = conn.transaction()
+        await dropping.start()
+        await conn.execute("UPDATE contacts SET status = 'dropped' WHERE id = $1", ada)
+        choosing = asyncio.create_task(select_people(app))
+        await asyncio.sleep(0.3)  # it has read the list and is waiting for the row
+        await dropping.commit()
+    assert await choosing == 0
+    assert await statuses(app) == {"Ada Lovelace": "dropped"}

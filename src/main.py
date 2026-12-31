@@ -229,8 +229,15 @@ async def cmd_retry(settings: Settings, db: Database, args: argparse.Namespace) 
     c = await _find(db, args.name)
     if c["status"] not in ("needs_attention", "not_a_fit"):
         raise FatalError(f"{c['full_name']} is '{_STATUS_LABELS[c['status']]}'; nothing to retry")
-    delivery = await db.fetchval("SELECT status FROM deliveries WHERE contact_id = $1", c["id"])
-    if delivery == "unknown" and not args.not_sent:
+    # 'started' in auto mode means sending was cut off, so the email may have gone out too.
+    maybe_sent = await db.fetchval(
+        """
+        SELECT status = 'unknown' OR (status = 'started' AND route = 'auto')
+        FROM deliveries WHERE contact_id = $1
+        """,
+        c["id"],
+    )
+    if maybe_sent and not args.not_sent:
         raise FatalError(
             f"{c['full_name']} may already have your email. If it isn't in your Sent folder, "
             "run this again with --not-sent."

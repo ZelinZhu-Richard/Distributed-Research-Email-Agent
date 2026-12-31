@@ -50,7 +50,16 @@ async def select_people(app: App) -> int:
             if used[c["organization_id"]] < s.max_per_org:
                 used[c["organization_id"]] += 1
                 chosen.append(c["id"])
-        await conn.execute("UPDATE contacts SET status = 'selected' WHERE id = ANY($1)", chosen)
+        # Only people still waiting: you may have dropped someone since the query above.
+        picked = await conn.fetch(
+            """
+            UPDATE contacts SET status = 'selected'
+            WHERE id = ANY($1) AND status = 'assessed' RETURNING id
+            """,
+            chosen,
+        )
+        still_waiting = {r["id"] for r in picked}
+        chosen = [contact_id for contact_id in chosen if contact_id in still_waiting]
     for contact_id in chosen:
         await app.queue.enqueue("compose", contact_id, again=True)
     return len(chosen)
