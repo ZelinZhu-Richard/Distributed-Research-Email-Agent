@@ -1,101 +1,62 @@
-"""Async PostgreSQL connection pool backed by asyncpg.
-
-Provides a single application-wide pool with graceful startup / shutdown.
-Usage:
-    db = DatabasePool()
-    await db.open()
-    # ... use db.pool ...
-    await db.close()
-"""
+"""Postgres connection pool plus numbered SQL migrations."""
 
 from __future__ import annotations
 
-import logging
+from pathlib import Path
 from typing import Any
 
 import asyncpg
 
-from src.config import settings
+from src.config import Settings
 
-logger = logging.getLogger(__name__)
+MIGRATIONS = Path(__file__).parent / "migrations"
+_MIGRATION_LOCK = 7_301_001
 
 
-class DatabasePool:
-    """Manages an asyncpg connection pool with lifecycle hooks.
+class Database:
+    def __init__(self, pool: asyncpg.Pool) -> None:
+        self.pool = pool
 
-    The pool is lazily created on ``open()`` and destroyed on ``close()``.
-    All application code should acquire connections via ``self.pool.acquire()``.
-    """
-
-    def __init__(self) -> None:
-        self._pool: asyncpg.Pool | None = None
-
-    @property
-    def pool(self) -> asyncpg.Pool:
-        """Return the live connection pool or raise if not initialised."""
-        if self._pool is None:
-            raise RuntimeError(
-                "DatabasePool is not initialised. Call `await db.open()` first."
-            )
-        return self._pool
-
-    async def open(self) -> None:
-        """Create the connection pool."""
-        if self._pool is not None:
-            logger.warning("DatabasePool.open() called but pool already exists.")
-            return
-
-        logger.info(
-            "Opening asyncpg pool",
-            extra={
-                "host": settings.db_host,
-                "port": settings.db_port,
-                "db": settings.db_name,
-                "min": settings.db_pool_min,
-                "max": settings.db_pool_max,
-            },
-        )
-        self._pool = await asyncpg.create_pool(
-            host=settings.db_host,
-            port=settings.db_port,
-            user=settings.db_user,
-            password=settings.db_password,
-            database=settings.db_name,
-            min_size=settings.db_pool_min,
-            max_size=settings.db_pool_max,
+    @classmethod
+    async def connect(cls, s: Settings) -> Database:
+        pool = await asyncpg.create_pool(
+            host=s.db_host,
+            port=s.db_port,
+            user=s.db_user,
+            password=s.db_password.get_secret_value(),
+            database=s.db_name,
+            min_size=1,
+            max_size=s.db_pool_max,
             command_timeout=60,
         )
-        logger.info("Connection pool opened.")
+        return cls(pool)
 
     async def close(self) -> None:
-        """Gracefully drain and close all connections."""
-        if self._pool is None:
-            return
-        await self._pool.close()
-        self._pool = None
-        logger.info("Connection pool closed.")
+        await self.pool.close()
 
     async def execute(self, query: str, *args: Any) -> str:
-        """Execute a statement and return the status string."""
-        return await self.pool.execute(query, *args)
+        return str(await self.pool.execute(query, *args))
 
-    async def fetch(self, query: str, *args: Any) -> list[asyncpg.Record]:
-        """Execute a query and return all rows."""
-        return await self.pool.fetch(query, *args)
+    async def fetch(self, query: str, *args: Any) -> list[Any]:
+        return list(await self.pool.fetch(query, *args))
 
-    async def fetchrow(self, query: str, *args: Any) -> asyncpg.Record | None:
-        """Execute a query and return the first row, or None."""
+    async def fetchrow(self, query: str, *args: Any) -> Any:
         return await self.pool.fetchrow(query, *args)
 
     async def fetchval(self, query: str, *args: Any) -> Any:
-        """Execute a query and return a single value."""
         return await self.pool.fetchval(query, *args)
 
-    # ── Context manager support ──────────────────────────────────────────
-
-    async def __aenter__(self) -> "DatabasePool":
-        await self.open()
-        return self
-
-    async def __aexit__(self, *exc: object) -> None:
-        await self.close()
+    async def migrate(self) -> None:
+        async with self.pool.acquire() as conn, conn.transaction():
+            await conn.execute("SELECT pg_advisory_xact_lock($1)", _MIGRATION_LOCK)
+            await conn.execute(
+                "CREATE TABLE IF NOT EXISTS schema_migrations ("
+                "name TEXT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT now())"
+            )
+            done = {r["name"] for r in await conn.fetch("SELECT name FROM schema_migrations")}
+            for path in sorted(MIGRATIONS.glob("*.sql")):
+                if path.name not in done:
+                    await conn.execute(path.read_text())
+                    await conn.execute(
+                        "INSERT INTO schema_migrations (name) VALUES ($1)", path.name
+                    )

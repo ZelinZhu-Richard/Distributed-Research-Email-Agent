@@ -1,0 +1,41 @@
+# Copy to profile.yaml (git-ignored) and make it yours.
+# Emails may only say things about you that appear here, so be accurate and specific.
+
+name: Jordan Example
+intro: I'm a second-year statistics student at Example University.
+sign_off: |
+  Best,
+  Jordan Example
+  https://example.com
+
+# reply_to: jordan@example.edu     # if replies should go somewhere other than your Gmail
+voice: Direct and concrete. Short sentences. Curious, never flattering.
+never_say: ["passionate about", "I hope this finds you well"]
+
+# Things you've done. One claim each; the email quotes these.
+facts:
+  - id: forecasting-project
+    text: I built an open-source tool that checks whether forecast intervals stay honest when data drifts.
+    link: https://example.com/forecasting
+  - id: lab-work
+    text: I spent six months in a campus lab cleaning sensor data and writing its analysis pipeline.
+
+# Things you want. For each person, the agent picks the goal that fits and tailors the ask.
+goals:
+  - id: summer-research
+    for: [professor]
+    want: A research position in summer 2027.
+    ask: A 15-minute call about joining their group for summer 2027.
+    good_fit: Works on uncertainty, forecasting, or reliable machine learning.
+
+  - id: paper-question
+    for: [professor]
+    want: Feedback on my forecasting tool from someone who knows the area.
+    ask: Answer one specific question about their method by email.
+    good_fit: Has published on the exact problem my tool handles.
+
+  - id: startup-internship
+    for: [founder]
+    want: A summer 2027 engineering internship at a small team.
+    ask: A 15-minute call about helping their team in summer 2027.
+    good_fit: Building data or machine learning tools, with a team under 50.

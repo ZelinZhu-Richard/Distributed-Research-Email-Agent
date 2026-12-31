@@ -32,3 +32,9 @@ htmlcov/
 
 # Docker
 pgdata/
+
+# Your personal details. This repo is public: never commit these.
+profile.yaml
+contacts*.csv
+evals/*.yaml
+!evals/*.example.yaml

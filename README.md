@@ -1,127 +1,103 @@
 # Distributed Research Email Agent
 
-A multi-agent system for academic outreach. Scrapes university faculty pages, evaluates research alignment via LLMs, and queues highly customized cold emails for review before sending.
+Finds professors and founders worth writing to, works out **what to ask each one**, writes a short
+personal email, fact-checks it, and leaves it in your Gmail drafts. Or sends it, in auto mode.
 
-## Architecture
+## How it works
 
 ```
-Scrape (Day 1)          Evaluate & Draft (Day 2)         Send (Day 2)
-┌──────────┐    ┌──────────────┐   ┌─────────────┐    ┌─────────────┐
-│  Async   │───>│  Evaluator   │──>│   Writer    │───>│    SMTP     │
-│ Scraper  │    │    Agent     │   │    Agent    │    │   Relay     │
-└──────────┘    └──────────────┘   └─────────────┘    └─────────────┘
-     │                │                   │                  │
-     v                v                   v                  v
- raw_html      score + reasoning    email draft        email_sent
- in postgres   in postgres          pending_review     in postgres
+scan ──> research ──> assess ──> compose ──────────────────> deliver
+who's    read their   worth      choose the ask, write,      Gmail draft,
+listed?  page         writing?   fact-check, rewrite         or send
 ```
 
-**Outreach state machine:**
-`scraped → parsed → pending_review → approved → email_sent`
+**The ask is never hardcoded.** You describe what you want and what you've done in `profile.yaml`.
+For each person, the agent picks the goal they're best placed to help with, adapts the ask to their
+work, and chooses which facts about you matter to them. `playbooks/` holds the style for each kind
+of reader.
 
-## Quick Start
+**It doesn't make things up.** Every claim must quote a source: the person's page or your profile.
+Code checks that the quotes are real and that every number and link is accounted for. Then a second
+Claude call, which hasn't seen the writer's reasoning, fact-checks the result. A draft that still
+fails after three tries is held for you.
+
+**It won't email anyone twice.** Each delivery is recorded before it starts. If the connection dies
+mid-send, the agent asks you instead of guessing.
+
+## Setup
+
+You need Python 3.11+, Docker, a [Claude API key](https://platform.claude.com), and a
+[Gmail app password](https://myaccount.google.com/apppasswords) (requires 2-Step Verification; some
+school and work accounts don't allow them).
 
 ```bash
-# 1. Clone and set up
-git clone <repo-url> && cd Distributed_Research_Email_Agent
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-
-# 2. Start PostgreSQL
 docker compose up -d
 
-# 3. Configure
-cp .env.example .env
-# Edit .env — set your Anthropic API key, email, research interests, SMTP creds
-
-# 4. Seed test data (CMU + Duke faculty directories)
-python -m scripts.seed
-
-# 5. Run the scraper + agent pipeline
-python -m src.main
-
-# 6. Review drafts
-python -m scripts.approve
-
-# 7. Send approved emails (dry-run is ON by default)
-python -m src.main --pipeline-only --send
+cp .env.example .env                    # add your API key and Gmail app password
+cp profile.example.yaml profile.yaml    # describe yourself; this is what makes emails good
+python -m src.main check
 ```
 
-## Project Structure
+`.env` and `profile.yaml` are git-ignored. An app password can read your whole mailbox, so keep it
+out of everything else and revoke it if you stop using this.
 
-```
-src/
-├── config.py               # All settings via RA_* env vars (pydantic-settings)
-├── logging_config.py        # JSON structured logging with trace IDs
-├── main.py                  # Entry point (--pipeline-only, --send)
-├── db/
-│   ├── pool.py              # asyncpg connection pool
-│   ├── schema.py            # Idempotent DDL migrations
-│   └── models.py            # Pydantic models for all DB tables
-├── scraper/
-│   ├── rate_limiter.py      # Per-domain token bucket rate limiter
-│   ├── client.py            # aiohttp client with retry + backoff
-│   └── engine.py            # Scraper orchestration loop
-├── agents/
-│   ├── models.py            # Structured output schemas (EvaluationResult, DraftEmail)
-│   ├── llm_client.py        # Anthropic SDK wrapper with backoff
-│   ├── evaluator.py         # Research alignment scoring (1-10)
-│   ├── writer.py            # Personalized email drafting
-│   └── pipeline.py          # Agent orchestration loop
-└── email/
-    └── sender.py            # aiosmtplib relay with dry-run toggle
-scripts/
-├── seed.py                  # Insert test universities + scrape targets
-└── approve.py               # Interactive draft review CLI
-```
-
-## Configuration
-
-All settings are controlled via environment variables prefixed with `RA_`. See [`.env.example`](.env.example) for the full list.
-
-Key settings:
-
-| Variable | Description | Default |
-|---|---|---|
-| `RA_ANTHROPIC_API_KEY` | Anthropic API key | (required) |
-| `RA_ANTHROPIC_MODEL` | Model for agent calls | `claude-sonnet-4-6` |
-| `RA_EVALUATOR_SCORE_THRESHOLD` | Min score to draft an email | `8` |
-| `RA_USER_RESEARCH_INTERESTS` | Your interests for alignment matching | (required) |
-| `RA_SMTP_DRY_RUN` | Log emails instead of sending | `true` |
-| `RA_RATE_LIMIT_TOKENS_PER_SECOND` | Scraper rate limit per domain | `2.0` |
-
-## CLI Usage
+## Use
 
 ```bash
-# Run everything (scraper + agents)
-python -m src.main
+# Find people on a faculty list or team page
+python -m src.main scan https://cs.example.edu/people/faculty --kind professor --org "Example CS"
 
-# Agents only (skip scraping)
-python -m src.main --pipeline-only
+# Or add someone yourself. Notes make the biggest difference.
+python -m src.main add "Ada Lovelace" --kind founder --url https://engines.example.com \
+    --email ada@engines.example.com --notes "Met at a hackathon; asked me about my tool"
 
-# Agents + auto-send approved emails
-python -m src.main --pipeline-only --send
-
-# Review and approve drafts interactively
-python -m scripts.approve
-
-# Approve all pending drafts at once
-python -m scripts.approve --approve-all
-
-# Re-seed the database
-python -m scripts.seed
+python -m src.main run                  # research, write, and put drafts in Gmail
+python -m src.main status
+python -m src.main show lovelace        # the email, and why it was written that way
 ```
 
-## Tech Stack
+| Mode | What happens |
+|---|---|
+| `run --mode preview` | Writes emails, delivers nothing |
+| `run` | Puts them in your Gmail drafts |
+| `run --mode auto` | Sends them |
 
-- **Python 3.10+** — fully async (`asyncio`)
-- **PostgreSQL 16** — normalized schema with enum-based state machines
-- **asyncpg** — connection pooling and raw SQL
-- **aiohttp** — concurrent HTTP scraping with token bucket rate limiting
-- **Anthropic SDK** — structured output via forced tool-use
-- **aiosmtplib** — async SMTP with STARTTLS
-- **pydantic v2** — strict typing for all data models and config
-- **BeautifulSoup4** — HTML text extraction
+Auto mode sends only when the email passed every check, the fit score is at least 8, and the
+address clearly belongs to that person. Anything else becomes a draft. People you add by hand skip
+the fit score.
+
+| Command | Purpose |
+|---|---|
+| `import people.csv` | Add many people (columns: name, kind, url, org, email, title, notes, goal) |
+| `draft-anyway NAME` | Put a draft that failed its checks in Gmail, for you to fix |
+| `retry NAME` | Start over on someone |
+| `drop NAME` | Never contact someone |
+| `eval evals/fit.yaml` | Measure the fit scorer against your own judgment |
+
+## Limits
+
+Set these in `.env`. The defaults are 10 emails a day, 2 people per organization every 30 days, and
+150 Claude calls per run. When a page lists many people, only the best fits are written to. A
+department's website counts as one organization.
+
+## Adding a kind of reader
+
+Create `playbooks/investor.md`, add `investor` to a goal's `for:` list, and use `--kind investor`.
+
+## Known gaps
+
+- Pages that need JavaScript to show their content can't be scanned. Use `add` or `import`.
+- It doesn't track replies or send follow-ups.
+
+## Development
+
+```bash
+pip install -r requirements-dev.txt
+docker compose up -d
+ruff check . && ruff format --check . && mypy && pytest
+```
 
 ## License
 
