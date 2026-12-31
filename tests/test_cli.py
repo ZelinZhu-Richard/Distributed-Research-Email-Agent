@@ -86,13 +86,24 @@ async def test_scan_queues_a_job(cli, db):
     assert await db.fetchval("SELECT kind FROM jobs") == "scan"
 
 
-async def test_retry_refuses_when_the_email_may_have_gone_out(cli, db):
+@pytest.mark.parametrize("delivery", ["unknown", "started"])
+async def test_retry_refuses_when_the_email_may_have_gone_out(cli, db, delivery):
     await cli("add", "Ada Lovelace", "--kind", "founder", "--org", "Engines")
     await db.execute("UPDATE contacts SET status = 'needs_attention'")
     await db.execute(
-        "INSERT INTO deliveries SELECT id, organization_id, 'auto', 'unknown' FROM contacts"
+        "INSERT INTO deliveries SELECT id, organization_id, 'auto', $1 FROM contacts", delivery
     )
     with pytest.raises(FatalError, match="may already have"):
         await cli("retry", "Ada")
     await cli("retry", "Ada", "--not-sent")
+    assert await db.fetchval("SELECT status FROM contacts") == "found"
+
+
+async def test_an_interrupted_draft_can_be_retried_freely(cli, db):
+    await cli("add", "Ada Lovelace", "--kind", "founder", "--org", "Engines")
+    await db.execute("UPDATE contacts SET status = 'needs_attention'")
+    await db.execute(
+        "INSERT INTO deliveries SELECT id, organization_id, 'draft', 'started' FROM contacts"
+    )
+    await cli("retry", "Ada")
     assert await db.fetchval("SELECT status FROM contacts") == "found"

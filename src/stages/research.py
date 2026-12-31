@@ -58,6 +58,12 @@ async def research(app: App, contact_id: UUID) -> None:
         raise PermanentError(f"Not enough to go on ({detail}). Add notes or a better link.")
 
     async with app.db.pool.acquire() as conn, conn.transaction():
+        # Re-read under a lock: you may have dropped them while their page was loading.
+        status = await conn.fetchval(
+            "SELECT status FROM contacts WHERE id = $1 FOR UPDATE", contact_id
+        )
+        if status != "found":
+            return
         await conn.execute("DELETE FROM evidence WHERE contact_id = $1", contact_id)
         await conn.executemany(
             "INSERT INTO evidence (contact_id, source_id, url, content) VALUES ($1, $2, $3, $4)",

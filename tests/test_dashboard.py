@@ -96,6 +96,26 @@ async def test_mistakes_and_risky_retries_are_explained(dashboard, db):
     assert await db.fetchval("SELECT status FROM contacts") == "found"
 
 
+async def test_stop_works_while_gmail_is_still_being_checked(app, dashboard, site, monkeypatch):
+    site.pages["/ada"] = BIO.format("Ada Lovelace")
+    person = {"name": "Ada Lovelace", "kind": "professor", "url": site.url + "/ada", "org": "U"}
+    await dashboard.post("/api/people", json=person)
+    checking, checked = asyncio.Event(), asyncio.Event()
+
+    async def slow_check():
+        checking.set()
+        await checked.wait()
+
+    monkeypatch.setattr(app.mailer, "check", slow_check)
+    await dashboard.post("/api/run", json={"mode": "draft"})
+    await checking.wait()
+    assert (await dashboard.post("/api/run/stop", json={})).status == 200
+    checked.set()
+    state = await finished(dashboard)
+    assert state["run"]["claude_calls"] == 0 and not app.mailer.drafts
+    assert [p["status"] for p in state["people"]] == ["found"]
+
+
 async def test_sending_directly_stays_on_the_command_line(dashboard):
     response = await dashboard.post("/api/run", json={"mode": "auto"})
     assert response.status == 400 and "command line" in (await response.json())["error"]

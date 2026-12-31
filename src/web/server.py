@@ -91,6 +91,8 @@ class Run:
                 self._app = app
                 if mode != "preview":
                     await app.mailer.check()
+                if self._stopping:  # Stop was clicked before there was a worker to stop.
+                    return
                 self._worker = Worker(app, mode)
                 await self._worker.run()
         except (FatalError, RetryableError) as exc:
@@ -104,8 +106,8 @@ class Run:
 
     def stop(self) -> None:
         """First call: finish what's in progress. Second call: drop it."""
+        self._stopping = True
         if self._worker is not None:
-            self._stopping = True
             self._worker.stop()
 
     async def close(self) -> None:
